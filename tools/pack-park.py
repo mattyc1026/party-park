@@ -8,7 +8,7 @@ def go(f,o,q=86,aq=90,rgb=0):
     im.save(A+o+'.webp',quality=q,alpha_quality=aq,method=6);print(o,im.size,os.path.getsize(A+o+'.webp')//1024,'KB')
 if os.path.exists(B+'chars1.png'):
   c=Image.open(B+'chars1.png');e=Image.open(B+'chars2.png');s=Image.new('RGBA',(960,250*13));s.paste(c,(0,0));s.paste(e,(0,2500));s.save(B+'chars.png')
-go('chars','chars');go('items','items');go('big','big');go('chase','chase',88,92);go('tiles','tiles',88,92);go('train','train',72,90);go('movers','movers',84,90)
+go('chars','chars');go('items','items');go('big','big');go('chase','chase',88,92);go('tiles','tiles',88,92);go('train','train',72,90);go('yeti','yeti',88,92);go('rex','rex',88,92)
 for k in ['snow','ice','shop','room','roof','slope','flume']:go('bg_'+k,'bg_'+k,80,rgb=1)
 for k in ['midway','cove','manor','kitchen','dino','space']:
   for z in ['','L']:go(k+z,'m_'+k+z,76,rgb=1)

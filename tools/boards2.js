@@ -7,10 +7,10 @@ import {B,NODES,IDS,IMG,GATES} from '../src/board.js';
 const WH=M('#fff',{r:.9}),GOLD=M('#ffc02e',{r:.25,m:.7,env:1}),RED=M('#dc1f2e',{r:.4,cc:.4}),GRN=M('#1f9b4d',{r:.5}),BLK=M('#23222b',{r:.5}),WD=M('#7a4d2c',{r:.9}),WD2=M('#a9713f',{r:.85});
 const N=id=>NODES[id],pick=a=>a[rnd()*a.length|0];
 // a board, slide or belt from one space to the next
-function plank(S,a,b,w,mat,o={}){const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,h=Math.hypot(dx,dz),L=Math.hypot(h,dy);const g=G(box(w,.18,L+(o.over??.2),mat,[0,0,0],[0,0,0],.05),o.rail&&[-1,1].map(d=>box(.2,.42,L+.2,o.rail,[d*w/2,.16,0],[0,0,0],.09)),o.steps&&[...Array(Math.max(2,Math.round(L/.55)))].map((_,i,A)=>box(w*.96,.1,.16,o.steps,[0,.12,-L/2+(i+.5)*L/A.length])),
+export function plank(S,a,b,w,mat,o={}){const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,h=Math.hypot(dx,dz),L=Math.hypot(h,dy);const g=G(box(w,.18,L+(o.over??.2),mat,[0,0,0],[0,0,0],.05),o.rail&&[-1,1].map(d=>box(.2,.42,L+.2,o.rail,[d*w/2,.16,0],[0,0,0],.09)),o.steps&&[...Array(Math.max(2,Math.round(L/.55)))].map((_,i,A)=>box(w*.96,.1,.16,o.steps,[0,.12,-L/2+(i+.5)*L/A.length])),
     [-.16,.16].map(q=>[-1,1].map(d=>box(.42,.05,.13,WH,[d*.13,.12,q],[0,d*.75,0],.02))));
   const m=G(g);g.rotation.x=-Math.atan2(dy,h);m.position.set((a.x+b.x)/2,(a.y+b.y)/2+(o.up??.02),(a.z+b.z)/2);m.rotation.y=Math.atan2(dx,dz);S.add(m);}
-const wood=(w,h,cols,fn)=>canvasTex(w,h,(g,W,H)=>{const n=Math.round(H/34);for(let i=0;i<n;i++){let x=-rnd()*200;while(x<W){const l=160+rnd()*260;g.fillStyle=pick(cols);g.fillRect(x,i*H/n,l,H/n);g.fillStyle='rgba(40,15,5,.35)';g.fillRect(x,i*H/n,2,H/n);g.strokeStyle='rgba(60,25,8,.16)';for(let k=0;k<4;k++){const y=(i+rnd())*H/n;g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y+(rnd()-.5)*6);g.stroke();}x+=l;}g.fillStyle='rgba(40,15,5,.4)';g.fillRect(0,i*H/n,W,2);}fn?.(g,W,H);});
+export const wood=(w,h,cols,fn)=>canvasTex(w,h,(g,W,H)=>{const n=Math.round(H/34);for(let i=0;i<n;i++){let x=-rnd()*200;while(x<W){const l=160+rnd()*260;g.fillStyle=pick(cols);g.fillRect(x,i*H/n,l,H/n);g.fillStyle='rgba(40,15,5,.35)';g.fillRect(x,i*H/n,2,H/n);g.strokeStyle='rgba(60,25,8,.16)';for(let k=0;k<4;k++){const y=(i+rnd())*H/n;g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y+(rnd()-.5)*6);g.stroke();}x+=l;}g.fillStyle='rgba(40,15,5,.4)';g.fillRect(0,i*H/n,W,2);}fn?.(g,W,H);});
 
 export function work(key){const c=base(key,{},51),{S,lit}=c,D=B.D,FL=D.F,X=D.X,dy=D.dy,W=2*X+6.4,DP=4.7;
   const onF=n=>{const k=Math.round(n.y/dy);return n.path==='main'&&Math.abs(n.y-k*dy)<.06&&Math.abs(n.x)<X+.4?k:-1;};const main=IDS.main;

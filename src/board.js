@@ -87,13 +87,13 @@ Object.assign(DEF,{
  cove:{kind:'ice',closed:['smug','dock'],plate:[-.2,-1,5.4,5.2,4.6],season:['sand','reef'],swept:[3.4,13.2],
   paths:{
    main:[[10,14.6],[3.4,13.2],[-3.4,14.8],[-10.4,14.2],[-16.2,11.2],[-14.4,6.2],[-18,1.6],[-16.8,-4.2],[-18.2,-9.8],[-13,-13.6],[-6.6,-12.2],[-.6,-14.2],[6,-13],[12.2,-14],[17.6,-10.4],[15.2,-5],[18,0],[15.4,5],[17.6,10.2]],
-   bay:[[-14.4,6.2],[-9.4,6.8],[-4,8.6],[1.6,8.4],[6.8,6.2],[9.8,1.6],[10,-4],[7.6,-8.6],[6,-13]],
-   spire:[[6.8,6.2],[3.4,4.2],[-.4,2.2],[-3,-.4],[-1.8,-3.2],[1.4,-3.6],[3.6,-1.6],[6.6,.4],[9.8,1.6]],
+   bay:[[-14.4,6.2],[-9.4,6.8],[-4,8.6],[1.6,8.4],[6.8,6.2],[9.4,1.6],[8.7,-4],[7,-8.8],[6,-13]],
+   spire:[[6.8,6.2],[3.4,4.2],[-.4,2.2],[-3,-.4],[-1.8,-3.2],[1.4,-3.6],[3.6,-1.6],[6.2,.6],[9.4,1.6]],
    sand:[[3.4,13.2],[2.6,10.9],[1.6,8.4]],
    reef:[[-13,-13.6],[-11.6,-9.4],[-10.4,-4.6],[-9.9,1],[-9.4,6.8]],
    smug:[[-4,8.6],[-6.4,4.4],[-7,-1],[-6.6,-6.6],[-6.6,-12.2]],
    dock:[[18,0],[13.9,1.6],[13,6.2],[11.8,10.6],[10,14.6]]},
-  slides:[[[11.6,-13.9],[10,-2.8]],[[-2.2,8.6],[-5,14.7]]],
+  slides:[[[13.2,-13.8],[9,-1.4]],[[-2.2,8.6],[-5,14.7]]],
   spec:[['king',-1.8,-3.2],['yeti',-10.4,14.2],['dig',-17.8,1.2],['bliz',15.4,-5.2],['aurora',-7.6,-12.3],['thief',17.2,9.2],['wheel',2.6,-13.8],['mini',9.6,2.2],['globe',-9.4,6.8],['cannon',17.8,-9.6],['k',-18,-9.4],['k',17.9,-.6],['dig',-1.6,-14],['shop',-16.2,11.2],['mini',-17.2,-4.4],['dig',9,-6.6],['k',4.2,7.3]],
   big:{paths:{pass:[[17.6,-10.4],[13.2,-9.6],[12.8,-6.4],[15.2,-5]]},spec:[['cannon',-14.6,5.2],['k',7.4,-13.2],['wheel',-16.6,-1.6],['thief',-14,-13.2],['mini',.6,13.6],['shop',14.8,-13],['dig',16,6.2],['aurora',6.8,14.2],['k',-13.2,12.8],['globe',14.6,-10.2]]}},
  // four or six floors joined by secret passages. When the lights go out nobody knows what is on the floor
@@ -151,6 +151,7 @@ function make(key){
     pts[0]=[N[from].x,N[from].z,mk?N[from].y:0];pts[pts.length-1]=[N[to].x,N[to].z,mk?N[to].y:0];const poly=sample(pts,false);const n=exact?D.n[k]:Math.max(1,Math.round(len(poly)/GAP)-1);
     const pos=even(poly,n+2).slice(1,-1);ids[k]=pos.map((p,i)=>node(p,k,i));
     N[from].next.push(ids[k][0]);ids[k].forEach((q,i)=>N[q].next.push(i+1<ids[k].length?ids[k][i+1]:to));B[k+'Out']=to;}
+  if(id==='manor')for(const n of N)if(n.path==='main'&&Math.abs(n.x)<D.X+.3)n.y=Math.round(n.y/D.dy)*D.dy;
   B.START=ids.main[0];
   const SL={},side=[...D.closed,...B.season,...B.season2];
   if(exact)for(const k in D.T)D.T[k].split(' ').forEach((t,i)=>{N[ids[k][i]].t=t;});
@@ -174,7 +175,7 @@ function make(key){
   // places the moving events use
   if(kd==='north'){B.TRACK_Z=D.track*f;B.TRAINS=ty('train');B.CROSS=N.filter(n=>Math.abs(n.z-B.TRACK_Z)<1.75).map(n=>n.id);if(D.tree){B.LAKE=ids.lake;B.LAKE_OUT=near(6.5*f,14.8*f,ids.main);B.TREE=[D.tree[0]*f,D.tree[1]*f];B.TREE_Y=land(B.TREE[0],B.TREE[1]+2.5,.5);
     const s=N.filter(n=>n.t==='slope'&&n.path==='main').map(n=>n.i).sort((a,b)=>a-b);const a=exact?17:s[0]-1,b=s[s.length-1]+1;B.SLOPE=ids.main.filter((_,i)=>i>=a&&i<=b);B.SLOPE_END=ids.main[b+1];}}
-  if(kd==='candy'){B.RIVER=ids.river;B.RIVER_OUT=near((D.out||[17.1])[0]*f,(D.out||[0,9.6])[1]*f,ids.main);if(D.belt)B.BELT=ids[D.belt];B.RIVER_Z=D.river*f;B.RIVER_Y=land(0,B.RIVER_Z,.5);B.HOUSES=ty('house');}
+  if(kd==='candy'){B.RIVER=ids.river;B.RIVER_OUT=near((D.out||[17.1])[0]*f,(D.out||[0,9.6])[1]*f,ids.main);if(D.belt){B.BELT=ids[D.belt],B.beltOut=B[D.belt+'Out'];}B.RIVER_Z=D.river*f;B.RIVER_Y=land(0,B.RIVER_Z,.5);B.HOUSES=ty('house');}
   if(kd==='ice'){B.TOP=ty('king')[0];}
   // where the tide or the lava washes people out to
   if(B.season.length){const w=D.swept||[4,14.7];B.FLOE=B.season.flatMap(k=>ids[k]);B.FLOE_OUT=near(w[0]*f,w[1]*f,ids.main);if(D.season2){B.FLOE2=B.season2.flatMap(k=>ids[k]);B.FLOE2_OUT=near(D.swept2[0]*f,D.swept2[1]*f,ids.main);}}
@@ -191,7 +192,7 @@ function make(key){
     // the space beside the train at an angle, if there is one
     B.hop=a=>{let b=null,d=gap*.75;for(const q of LOW){let e=Math.abs(nm(a-an(q)));e=Math.min(e,w-e);if(e<d){d=e;b=q;}}return b;};}
   // the picture: 47 px per unit, seen from 52 degrees up, cropped to fit the trail
-  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const NN=N.filter(n=>n.row!==-9),X=NN.map(n=>n.x*S),Y=NN.map(n=>n.z*sy-n.y*cy);const mx=kd==='work'?235:kd==='xmas'?300:195,mt=kd==='xmas'?500:kd==='work'?300:kd==='realm'?430:310,mb=kd==='xmas'?300:kd==='work'?230:175;
+  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const NN=N.filter(n=>n.row!==-9),X=NN.map(n=>n.x*S),Y=NN.map(n=>n.z*sy-n.y*cy);const mx=kd==='work'?235:kd==='xmas'?300:195,mt=kd==='xmas'?500:id==='manor'?440:id==='dino'?600:kd==='work'?300:kd==='realm'?430:310,mb=kd==='xmas'?300:kd==='work'?230:175;
   const x0=Math.min(...X)-mx,x1=Math.max(...X)+mx,y0=Math.min(...Y)-mt,y1=Math.max(...Y)+mb;const hw=Math.max(-x0,x1);const ev=q=>Math.round(q/20)*20;B.IMG={w:ev(kd==='work'?x1-x0:hw*2),h:ev(y1-y0),S,cx:Math.round(kd==='work'?-x0:ev(hw*2)/2),cy:Math.round(-y0),el};
   B.proj=(x,z,y=0)=>[B.IMG.cx+x*S,B.IMG.cy+z*sy-y*cy];
   for(const n of N){const p=B.proj(n.x,n.z,n.y+.32);n.px=p[0];n.py=p[1];}

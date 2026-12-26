@@ -1,4 +1,4 @@
-import {P} from '../theme.js';import {cl} from './core.js';import {sfx,bell,N} from '../audio.js';
+import {P as Px} from '../theme.js';import {cl} from './core.js';import {sfx,bell,N} from '../audio.js';
 const PI=Math.PI,hyp=Math.hypot;const GIFTS=['gift_red','gift_green','gift_blue','gift_gold','gift_purple'];const pick=(r,a)=>a[Math.floor(r()*a.length)];
 export const S={};
 S.hide=c=>{const P=[...Array(9)].map((_,i)=>[220+(i%3)*280,370+Math.floor(i/3)*245]);const op=[],GU=c.group.length<3?3:4;let tn=0;const at=p=>c.st(p).b;const found=p=>op.includes(at(p));const open=i=>{if(op.length<GU&&!op.includes(i))c.emit({k:'o',i});};let sent=0;

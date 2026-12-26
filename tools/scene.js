@@ -4,7 +4,7 @@ import {B,NODES,IDS,IMG,GATES,setBoard} from '../src/board.js';import {buildChar
 const WH=M('#fff',{r:.9}),SN=M('#eef4ff',{r:.95}),GOLD=M('#ffc02e',{r:.25,m:.7,env:1}),RED=M('#dc1f2e',{r:.4,cc:.4}),GRN=M('#1f9b4d',{r:.5}),BLK=M('#23222b',{r:.5}),WD=M('#7a4d2c',{r:.9}),WD2=M('#a9713f',{r:.85}),ROCK=M('#6b6f8c',{r:1}),PINES=['#1c5f45','#236e4b','#195240','#2a7a52'].map(c=>M(c,{r:.95}));
 const N=id=>NODES[id];
 // icons drawn on the tiles
-function icon(g,t){g.save();g.translate(128,128);g.lineCap=g.lineJoin='round';g.fillStyle=g.strokeStyle='#fff';
+export function icon(g,t){g.save();g.translate(128,128);g.lineCap=g.lineJoin='round';g.fillStyle=g.strokeStyle='#fff';
   const line=(w,...p)=>{g.lineWidth=w;g.beginPath();p.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.stroke();};const circ=(x,y,r,f=1)=>{g.beginPath();g.arc(x,y,r,0,7);f?g.fill():g.stroke();};
   if(t==='g'||t==='r'){circ(0,8,46);g.fillRect(-13,-54,26,18);g.lineWidth=7;circ(0,-60,9,0);g.strokeStyle=t==='g'?'#1f9d50':'#d9252f';line(15,[-24,8],[24,8]);if(t==='g')line(15,[0,-16],[0,32]);}
   if(t==='k'){g.fillStyle='#ff4b3e';g.beginPath();g.moveTo(-40,-2);g.quadraticCurveTo(-40,-24,0,-24);g.quadraticCurveTo(40,-24,40,-2);g.quadraticCurveTo(38,44,0,66);g.quadraticCurveTo(-38,44,-40,-2);g.fill();for(const d of[-1,1]){g.beginPath();g.moveTo(d*14,-20);g.quadraticCurveTo(d*70,-26,d*48,-82);g.quadraticCurveTo(d*100,-20,d*36,8);g.fill();g.save();g.fillStyle='#1b1020';g.beginPath();g.moveTo(d*8,12);g.lineTo(d*32,-2);g.lineTo(d*27,20);g.fill();g.beginPath();g.moveTo(d*12,36);g.lineTo(d*22,36);g.lineTo(d*16,52);g.fill();g.restore();}}
