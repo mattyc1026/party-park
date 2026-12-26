@@ -169,3 +169,5 @@ C.walrus=p=>{const F=M('#7288b8',{r:.75}),F2=M('#a9bbdf',{r:.8}),MZ=M('#e6eefc',
 export const ROSTER=['reindeer','snowman','santa','mrsclaus','candycane','elf','gingerman','gingerwoman','nutcracker','princess'];
 export const EXTRA=['krampus','raccoon','penguin'];
 export const buildChar=(id,pose)=>C[id](pose);
+
+export {C,eyes,mouth,cheeks,arm,leg,PO};

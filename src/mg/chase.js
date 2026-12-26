@@ -1,4 +1,4 @@
-import {cl} from './core.js';import {sfx,bell,N} from '../audio.js';import {IM} from '../gfx.js';
+import {P} from '../theme.js';import {cl} from './core.js';import {sfx,bell,N} from '../audio.js';import {IM} from '../gfx.js';
 // Granny Mow-Down: ride a reindeer down a four lane track and flatten Granny before the finish line
 const LX=[215,405,595,785],VG=560,GAP0=2650,TF=27,LOW={log:1,coal:1},PY=235;export const BASE=TF;
 const X=['g0','g1','gw','gl','m0','m1','mj'];
@@ -29,7 +29,7 @@ export const granny=c=>{
   bot(p,s,t){const l=c.lv(p);if(s.T==null){const ok=Math.random()<[.3,.68,.86][l-1];s.T=ok?[23,20,17.5][l-1]+Math.random()*[3.5,5.5,5.2][l-1]:99;s.m=ok?99:55+Math.random()*40;s.n=0;}if(t<s.n)return;s.n=t+.35;const q=t>=s.T?Math.round(100+(TF-s.T)*10):Math.floor(Math.min(s.m,s.m*t/Math.min(s.T,TF)));if(q!==s.s){s.s=q;c.pub(p,{s:q});}},
   final(p){return c.scoreOf(p);},
   draw(g,t){const Y=q=>PY+(q-P),T0=-c.oy/c.k,B0=Math.max(1000,(c.H-c.oy)/c.k),H0=B0-T0,wr=(k,n,gap)=>T0+((k*gap-P-T0)%(n*gap)+n*gap)%(n*gap)-gap;g.save();
-    g.fillStyle='#c3cce6';g.fillRect(-c.ox/c.k-2,T0,c.W/c.k+4,H0);c.rr(105,T0,790,H0,0,'#cdd9f3');c.rr(120,T0,760,H0,0,'#e6eefd');const nd=Math.ceil(H0/160)+2,ns=Math.ceil(H0/190)+2;g.fillStyle='#b4c5ea';for(let i=1;i<4;i++)for(let k=0;k<nd;k++){const y=wr(k,nd,160);g.fillRect(120+i*190-5,y,10,84);}
+    g.fillStyle=P('#c3cce6','#6dc148');g.fillRect(-c.ox/c.k-2,T0,c.W/c.k+4,H0);c.rr(105,T0,790,H0,0,P('#cdd9f3','#fff'));c.rr(120,T0,760,H0,0,P('#e6eefd','#e9c08a'));const nd=Math.ceil(H0/160)+2,ns=Math.ceil(H0/190)+2;g.fillStyle=P('#b4c5ea','#fff3da');for(let i=1;i<4;i++)for(let k=0;k<nd;k++){const y=wr(k,nd,160);g.fillRect(120+i*190-5,y,10,84);}
     for(let k=0;k<ns;k++){const y=wr(k,ns,190);c.item(k%2?'cane':'pine',52,y,150);c.item(k%2?'pine':'cane',948,y+60,150);}
     const f=Y(F);if(f<B0+140){for(let i=0;i<20;i++)for(let j=0;j<3;j++){g.fillStyle=(i+j)%2?'#1c1440':'#fff';g.fillRect(120+i*38,f+j*30,38,30);}c.rr(120,f-120,760,74,20,'#e0243a','#fff',7);c.txt('Finish',500,f-82,56);}
     if(v>800&&!done){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=6;for(let i=0;i<10;i++){const y=((i*137-P*1.7)%1200+1200)%1200,a=130+(i*271)%740;g.beginPath();g.moveTo(a,y);g.lineTo(a,y+90);g.stroke();}}
@@ -38,4 +38,4 @@ export const granny=c=>{
     for(const q of R){const y=Y(q.w);if(y<-160)continue;if(y>B0+90)break;if(done&&t-tc>.15)continue;if(!drew&&y>PY){me();drew=1;}if(!gd&&y>gy){gran();}for(let i=0;i<4;i++){const o=q.o[i];if(!o)continue;const a=LX[i];if(o.k==='pad'){g.globalAlpha=o.h?.35:1;c.rr(a-72,y-52,144,112,22,'#19b35a','#fff',7);g.strokeStyle='#fff04a';g.lineWidth=15;g.lineJoin='round';for(const e of[-22,16]){g.beginPath();g.moveTo(a-36,y+e-10);g.lineTo(a,y+e+16);g.lineTo(a+36,y+e-10);g.stroke();}g.globalAlpha=1;}else if(o.up){if(!o.h){const b=Math.sin(t*6+q.w)*7;c.shade(a,y+8,40);c.circ(a,y-46+b,62,'rgba(255,240,120,.4)');c.item(o.k,a,y-46+b,112);}}else{const u=o.h?t-o.h:0;if(u>.5)continue;c.shade(a,y+6,66*(1-u*2));c.item(o.k,a+u*(i<2?-500:500),y-(o.k==='log'?34:o.k==='coal'?46:62)-u*300,o.k==='log'?180:o.k==='coal'?130:176,u*9,1-u*2);}}}
     if(!gd)gran();if(!drew)me();
     if(!done&&t<TF){const m=Math.max(0,Math.round((G-P-86)/12));if(gy>B0-20){const y=B0-96+Math.sin(t*7)*8;c.circ(gx,y-14,62,'rgba(27,17,69,.8)','#ffd34d',6);spr('g0',gx,y+38,104);g.fillStyle='#ffd34d';g.beginPath();g.moveTo(gx-20,y+52);g.lineTo(gx+20,y+52);g.lineTo(gx,y+78);g.fill();}c.txt(m+'m',gx,Math.min(gy-215,B0-198),48,'#ffd34d');}
-    g.restore();if(!done&&t>=TF)c.txt('Granny got away!',500,560,84,'#ff8a8a');else if(done&&t-tc>1.1)c.txt('Mowed down in '+tc.toFixed(1)+'s',500,560,68,'#fff04a');}};};
+    g.restore();if(!done&&t>=TF)c.txt(P('Granny got away!','He got away!'),500,560,84,'#ff8a8a');else if(done&&t-tc>1.1)c.txt('Mowed down in '+tc.toFixed(1)+'s',500,560,68,'#fff04a');}};};
