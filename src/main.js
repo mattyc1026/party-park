@@ -14,7 +14,7 @@ const btn=(t,c,f)=>{const b=document.createElement('button');b.className=c||'';b
 let toastT;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2800);};
 // which of the two games this screen shows. A room brings its own, and going home brings back the one picked in Settings
 const mine=()=>store.get('cp_game')==='xmas'?'xmas':'park';
-const theme=id=>{if(!setTheme(id))return;core();load('big',art('big.webp'));document.querySelector('meta[name=theme-color]')?.setAttribute('content',X2('#1b1f55','#2a1566'));};
+const theme=id=>{if(!setTheme(id))return;core();load('big',art('big.webp'));load('tiles',art(X2('tiles.webp','tiles2.webp')));document.querySelector('meta[name=theme-color]')?.setAttribute('content',X2('#1b1f55','#2a1566'));};
 net.init();theme(mine());
 {const s=$('snow');for(let i=0;i<20;i++){const f=document.createElement('i');const z=3+Math.random()*6;f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;--dx:${(Math.random()-.5)*120}px;animation-duration:${8+Math.random()*9}s;animation-delay:${-Math.random()*16}s;--c:${['#ff4fa0','#ffd34d','#35d0ff','#7dff9a','#b98bff'][i%5]}`;s.append(f);}}
 const spk=on=>`<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l6 5V4L7 9z"/>${on?'<path d="M16 8a5 5 0 010 8M18.5 5a9 9 0 010 14" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>':'<path d="M16 9l6 6m0-6l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;

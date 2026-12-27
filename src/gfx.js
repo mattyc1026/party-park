@@ -6,7 +6,17 @@ export const TEAM=['#ff4757','#2e8bff','#ffb300','#a05cff'];
 export const IM={};
 const col=(id,p)=>TH.park||CHARS.includes(id)?Math.max(0,POSES.indexOf(p)):(p==='idle'?0:1);
 export const ROWS=13,SLOTS=()=>TH.park?ITEMS.length:48;
-export function load(k,src){if(IM[k]?.src0===src)return IM[k].p;const im=new Image();im.decoding='async';im.src=src;im.src0=src;IM[k]=im;return im.p=im.decode().catch(()=>new Promise(r=>{if(im.complete)r();else im.onload=im.onerror=r;}));}
+// Keeps asking for a picture until it arrives: a failed or stuck download would otherwise leave holes for the whole game.
+// The promise is done after the first answer, good or bad; late.f hears about every picture that lands.
+export const late={f:null};
+export function load(k,src){if(IM[k]?.src0===src)return IM[k].p;const im=new Image();im.decoding='sync';im.src0=src;IM[k]=im;
+  im.p=new Promise(done=>{let n=0,tm=0;const go=im.again=()=>{clearTimeout(tm);if(IM[k]!==im)return done();n++;tm=setTimeout(go,Math.min(90000,9000*2**(n-1)));im.src=n>1?src+(src.includes('?')?'&':'?')+'r='+n:src;};
+    im.onload=()=>{clearTimeout(tm);n=0;im.decode().catch(()=>{}).then(()=>{done();if(IM[k]===im)late.f?.(k);});};im.onerror=()=>{clearTimeout(tm);done();tm=setTimeout(go,Math.min(8000,700*n));};go();});return im.p;}
+// Phones can drop a picture they already unpacked, most of all when the screen turns: look at one dot that must be solid
+let dot=null;export function solid(im,x,y){try{if(!dot){const c=document.createElement('canvas');c.width=c.height=1;dot=c.getContext('2d',{willReadFrequently:true});}dot.clearRect(0,0,1,1);dot.drawImage(im,x,y,4,4,0,0,1,1);return dot.getImageData(0,0,1,1).data[3]>40;}catch{return false;}}
+const DOTS={chars:m=>[m.naturalWidth/8,m.naturalHeight/ROWS*.6],tiles:m=>[m.naturalWidth/16,50*m.naturalWidth/1152]};
+export function check(k){const im=IM[k];if(!im?.complete||!im.naturalWidth)return;if(!solid(im,...DOTS[k](im))&&(im.bad=(im.bad||0)+1)<9)im.again();}
+addEventListener('resize',()=>{for(const t of[250,1200])setTimeout(()=>{check('chars');check('tiles');},t);});
 // puts a picture in the browser's cache without unpacking it into memory
 export const warm=src=>{fetch(src).then(r=>r.blob()).catch(()=>{});};
 // a soft backdrop: shrunk to a few pixels and smoothed back up once, instead of a live blur
