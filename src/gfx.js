@@ -12,7 +12,7 @@ export const warm=src=>{fetch(src).then(r=>r.blob()).catch(()=>{});};
 // a soft backdrop: shrunk to a few pixels and smoothed back up once, instead of a live blur
 export function soft(c,im){if(!im?.naturalWidth||!c.getContext)return;const s=document.createElement('canvas');s.width=s.height=18;const a=s.getContext('2d');a.drawImage(im,0,0,18,18);c.width=c.height=160;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,160,160);}
 // Party Park characters are drawn finer than the Christmas ones, so sizes are read from the picture itself
-const sheet=()=>TH.park?'cast.webp':'chars.webp';
+const sheet=()=>TH.park?'cast2.webp':'chars.webp';
 const goods=()=>TH.park?'items2.webp':'items.webp';
 export const core=()=>Promise.all([load('chars',art(sheet())),load('items',art(goods()))]);
 export function drawChar(g,id,pose,x,y,h,flip,rot=0,al=1){const w=h*CW/CH;g.save();g.globalAlpha*=al;g.translate(x,y);if(rot)g.rotate(rot);if(flip)g.scale(-1,1);const m=IM.chars,cw=m.naturalWidth/4,ch=m.naturalHeight/ROWS;g.drawImage(m,col(id,pose)*cw,row(id)*ch,cw,ch,-w/2,-h*.955,w,h);g.restore();}
