@@ -1,7 +1,7 @@
 import {ITEMS,BIG,CHARS,POSES} from './names.js';import {TH,rowOf as row,art} from './theme.js';
 export const CW=240,CH=250,IS=160,BW=360,BH=260;
 export const COLOR={reindeer:'#d98a4b',snowman:'#55b4ff',santa:'#ff4353',mrsclaus:'#ff9ecb',candycane:'#ff7f5e',elf:'#2fcf6d',gingerman:'#ffae34',gingerwoman:'#ff66c8',nutcracker:'#4a72ff',princess:'#a98bff',krampus:'#8b2f4a',frog:'#8a4be8',cat:'#ff9a3d',cactus:'#2fa65a',drake:'#ff5a3d',djbot:'#7f95c9',parrot:'#ff3148',mermaid:'#22c3bd',diva:'#ff5fc0',disco:'#9fb4ff',derby:'#7d2fd0',ringmaster:'#c4122c'};
-export const CNAME={reindeer:'Reindeer',snowman:'Snowman',santa:'Santa',mrsclaus:'Mrs. Claus',candycane:'Candy Cane',elf:'Elf',gingerman:'Gingerbread Man',gingerwoman:'Gingerbread Woman',nutcracker:'Nutcracker',princess:'Ice Princess',frog:'Wizard Frog',cat:'Cat-stronaut',cactus:'Cactus Cowboy',drake:'Baby Dragon',djbot:'DJ Robot',parrot:'Pirate Parrot',mermaid:'Mermaid',diva:'Donut Diva',disco:'Disco Yeti',derby:'Roller Derby Granny'};
+export const CNAME={reindeer:'Reindeer',snowman:'Snowman',santa:'Santa',mrsclaus:'Mrs. Claus',candycane:'Candy Cane',elf:'Elf',gingerman:'Gingerbread Man',gingerwoman:'Gingerbread Woman',nutcracker:'Nutcracker',princess:'Ice Princess',frog:'Ribbert Croakus',cat:'Major Whiskers',cactus:'Prickly Pete',drake:'Sizzle Puff',djbot:'DJ Megabyte',parrot:'Peg Leg Polly',mermaid:'Mermaid',diva:'Donut Diva',disco:'Freddy Boogie',derby:'Bruisin’ Betty'};
 export const TEAM=['#ff4757','#2e8bff','#ffb300','#a05cff'];
 export const IM={};
 const col=(id,p)=>TH.park||CHARS.includes(id)?Math.max(0,POSES.indexOf(p)):(p==='idle'?0:1);
