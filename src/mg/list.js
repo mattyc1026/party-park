@@ -72,6 +72,23 @@ export const MGS=[
  d('conductor','Copy the Conductor','One plays a tune, the rest repeat it','solo','shop',30,{soloWin:(s,o,n)=>o.reduce((a,b)=>a+Math.max(0,b),0)<n*8.4}),
  d('cups','Cup Shuffle','One shuffles the cups, the rest find the star','solo','shop',21,{soloWin:(s,o,n)=>o.filter(x=>x>0).length<n*.5}),
  d('watch','Cookie Watch','Hold to nibble. Stop before Santa looks','solo','room',26,{soloWin:(s,o,n)=>o.reduce((a,b)=>a+Math.max(0,b),0)<n*90}),
+ // only in Party Park. home is the board they belong to
+ d('coaster','Hands Up!','Hold to throw your hands up. Duck under the red bars','ffa','roof',26,{tv:1,park:1,home:'midway'}),
+ d('plinko','Treasure Plinko','Tap to drop a ball. Aim for the gold','ffa','shop',24,{bot:[88,20],park:1,home:'midway'}),
+ d('flap','Wing It','Tap to flap through the masts','ffa','roof',27,{tv:1,park:1,home:'cove'}),
+ d('row','Row Together','Take turns with your partner. Tap when it is your stroke','team','flume',22,{tv:1,park:1,home:'cove'}),
+ d('pilot','Blind Captain','One steers, one sees the mines. Talk to each other!','team','flume',30,{park:1,home:'cove'}),
+ d('kraken','Kraken Attack','One plays the Kraken, the rest stay out of reach','solo','flume',26,{arena:1,park:1,home:'cove',mine:'Swipe across the deck to slam a tentacle down',soloWin:(s,o,n)=>s>=Math.ceil(n*.6)}),
+ d('musical','Musical Chairs','Drag to move. When the music stops, grab a chair','ffa','ice',58,{arena:1,last:1,fmt:'s',park:1,home:'manor'}),
+ d('crowd','Lost in the Crowd','Ring all the bells without getting spotted','solo','snow',30,{arena:1,park:1,home:'manor',mine:'Tap the real players hiding in the crowd',soloWin:(s,o,n)=>s>=Math.ceil(n*.5)}),
+ d('slice','Kitchen Chop','Swipe to slice the food. Never touch a bomb','ffa','shop',25,{bot:[46,11],park:1,home:'kitchen'}),
+ d('trace','Cookie Cutter','Trace the shape. Slip and the cookie cracks','ffa','shop',28,{bot:[32,10],park:1,home:'kitchen'}),
+ d('hoard','Let Sleeping Rex Lie','Tap to run with the gold before he wakes up','ffa','slope',30.4,{tv:1,park:1,home:'dino',img:'rex'}),
+ d('slotcar','Slot Car Derby','Hold to speed up. Let go in the red corners','ffa','snow',30,{tv:1,park:1,home:'dino',show:v=>(v/100).toFixed(1),end:v=>(v/100).toFixed(1)+' laps'}),
+ d('rocket','Redline Rockets','Hold to boost. Let go before the engine blows','ffa','roof',24,{tv:1,park:1,home:'space',show:v=>v+'m',end:v=>v+'m'}),
+ d('gravity','Gravity Flip','Tap to flip between floor and ceiling','ffa','roof',27,{tv:1,park:1,home:'space'}),
+ d('ufo','UFO Heist','Drag to fly. Hover over the cows to beam them up','ffa','snow',30,{arena:1,park:1,home:'space'}),
+ d('colors','Color Drop','Drag to move. Get to the right color before the floor falls','ffa','ice',40,{arena:1,last:1,fmt:'s',park:1,home:'space'}),
 ];
 
 // the year round names

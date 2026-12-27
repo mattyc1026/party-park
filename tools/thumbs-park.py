@@ -1,7 +1,7 @@
 # board pictures for the lobby, with the live spaces drawn in (/tmp/t/tl.json: {board:{w,tl:[[x,y,i]]}})
 import json
 from PIL import Image
-T=Image.open('p/tiles.webp').convert('RGBA');u=T.width/1152;o=Image.new('RGB',(1080,570))
+T=Image.open('p/tiles2.webp').convert('RGBA');u=T.width/1152;o=Image.new('RGB',(1080,570))
 for n,(k,v) in enumerate(json.load(open('/tmp/t/tl.json')).items()):
     t=Image.open(f'p/m_{k}.webp').convert('RGBA');s=t.width/v['w']
     for x,y,i in v['tl']:

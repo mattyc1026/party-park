@@ -177,6 +177,9 @@ function make(key){
     const s=N.filter(n=>n.t==='slope'&&n.path==='main').map(n=>n.i).sort((a,b)=>a-b);const a=exact?17:s[0]-1,b=s[s.length-1]+1;B.SLOPE=ids.main.filter((_,i)=>i>=a&&i<=b);B.SLOPE_END=ids.main[b+1];}}
   if(kd==='candy'){B.RIVER=ids.river;B.RIVER_OUT=near((D.out||[17.1])[0]*f,(D.out||[0,9.6])[1]*f,ids.main);if(D.belt){B.BELT=ids[D.belt],B.beltOut=B[D.belt+'Out'];}B.RIVER_Z=D.river*f;B.RIVER_Y=land(0,B.RIVER_Z,.5);B.HOUSES=ty('house');}
   if(kd==='ice'){B.TOP=ty('king')[0];}
+  // the beaches of Pirate Cove that the tide covers, and the high ground above it
+  if(id==='cove'){const lo=n=>{const x=n.x/f,z=n.z/f;return z>9.4||(x<-13&&z>-7.5)||(x>14.4&&z>3.2);};B.BEACH=ids.main.filter(q=>q!==B.START&&lo(N[q]));B.SHORE=ids.main.filter(q=>q!==B.START&&!lo(N[q])&&N[q].t!=='shop');}
+  if(D.dy)B.floor=n=>Math.max(0,Math.min(D.F-1,Math.round(N[n].y/D.dy)));
   // where the tide or the lava washes people out to
   if(B.season.length){const w=D.swept||[4,14.7];B.FLOE=B.season.flatMap(k=>ids[k]);B.FLOE_OUT=near(w[0]*f,w[1]*f,ids.main);if(D.season2){B.FLOE2=B.season2.flatMap(k=>ids[k]);B.FLOE2_OUT=near(D.swept2[0]*f,D.swept2[1]*f,ids.main);}}
   if(D.rex)B.REX=near(D.rex[0]*f,D.rex[1]*f,ids.main);
