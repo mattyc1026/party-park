@@ -23,3 +23,7 @@ import {kraken,rex,saucer} from './park-scene.js';
 window.kraken=ps=>{const c=document.createElement('canvas');c.width=520;c.height=280;const g=c.getContext('2d');[0,1].forEach(p=>g.drawImage(sprite(kraken(p),260,280,3.6,1.62,{passes:ps}),p*260,0));return c.toDataURL('image/png');};
 window.rexs=ps=>{const c=document.createElement('canvas');c.width=960;c.height=320;const g=c.getContext('2d');[0,1,2].forEach(p=>g.drawImage(sprite(rex(p),320,320,3.9,1.75,{passes:ps,el:.5}),p*320,0));return c.toDataURL('image/png');};
 window.saucers=ps=>{const n=48,w=164,h=180,k=.8,c=document.createElement('canvas');c.width=w*12;c.height=h*12;const g=c.getContext('2d');[0,1,2].forEach(j=>{for(let i=0;i<n;i++){const o=saucer(j);o.rotation.y=i/n*Math.PI*2;g.drawImage(sprite(o,w,h,h/47/k,1.05,{el:52*Math.PI/180,passes:ps,sunI:2.2,skyI:1.2,envI:.4,fill:.3,exp:.88}),(i%12)*w,(j*4+(i/12|0))*h);}});return c.toDataURL('image/png');};
+
+// travelling frames, drawn a little smaller so that nothing gets cut off
+import {walkFrame} from './walk.js';
+window.walk=(list,w,h,passes,fr=[0,1,2,3,4,5,6,7])=>{const c=document.createElement('canvas');c.width=w*fr.length;c.height=h*list.length;const g=c.getContext('2d');list.forEach((id,j)=>fr.forEach((f,i)=>g.drawImage(sprite(walkFrame(id,f),w,h,3.4,1.46,{passes}),i*w,j*h)));return c.toDataURL('image/png');};

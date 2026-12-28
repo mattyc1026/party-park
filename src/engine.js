@@ -13,7 +13,7 @@ export function dist(from,to,key=false){if(from===to)return 0;const q=[[from,0]]
 export function ahead(from,k){const o=new Set();let f=[from];for(let i=0;i<k;i++){const g=[];for(const n of f)for(const m of NODES[n].next)if(canGo(n,m)&&!o.has(m)&&m!==from){o.add(m);g.push(m);}f=g;}return[...o];}
 // everything but walking is stretched by PACE so there is time to take it in
 export const PACE=1.28;
-export const DUR={intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,say:1900,freeze:2500,yetistar:3400,shop:1900,link:2500,flip:2800,season:4300,erupt:5200,rex:4600,belt:3300,lights:4300,dig:2900,clash:6400,pledge:2300,burn:1700,geyser:3000,house:4200,houses:2600,shake:4400,fall:3000,jump:1700,miss:4300,skip:1900,snap:2300,jack:3100,zap:2600,hook:2600,big:5600,wave:2700,worm:3200,rkt:3000,
+export const DUR={intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,say:1900,freeze:2500,yetistar:3400,shop:1900,link:2500,flip:2800,season:4300,erupt:5200,rex:4600,belt:3300,lights:4300,dig:2900,clash:6400,pledge:2300,burn:1700,geyser:3000,house:4200,houses:2600,shake:4400,fall:3000,jump:1700,miss:4300,skip:1900,snap:2300,jack:3100,zap:2600,hook:2600,big:5600,wave:2700,worm:3200,rkt:3000,haunt:2600,guard:3000,hunt:2600,hole:4200,
   river:3400,cannon:3500,spin:3500,caramel:2900,slide:3000,bliz:3600,yeti:4400,aurora:3500,bonus:9750,place:6000,end:600};
 // ---- what makes each board its own game
 export const useBoard=S=>{setBoard(S.b);setShut(S.thaw?B.season:B.season2);};
@@ -27,10 +27,10 @@ export const price=(q,t)=>q.deal?Math.ceil(t.c/2):t.c;
 export const toStar=(S,n,key)=>Math.min(99,...targets(S).map(t=>dist(n,t.n,key)));
 // how a roll works for this player: mx is the highest number, plus is added on top
 export const riding=(S,p)=>S.pl[p].pos===START&&!!B.RAIL;
-export const rollInfo=(S,p)=>{const q=S.pl[p];if(q.slow)return{mx:3,k:q.slow};if(B.k==='realm')return NODES[q.pos].rl===S.rg?{mx:10,plus:3,k:S.rg}:{mx:6,k:'l'};if(B.k==='xmas')return{mx:10,plus:2,k:'t'};return{mx:10};};
+export const rollInfo=(S,p)=>{const q=S.pl[p];if(q.slow)return{mx:P(3,[3,5,7][q.sl||0]),k:q.slow};if(B.k==='realm')return NODES[q.pos].rl===S.rg?{mx:10,plus:3,k:S.rg}:{mx:6,k:'l'};if(B.k==='xmas')return{mx:10,plus:2,k:'t'};return{mx:10};};
 const CLIMB=5,TICKET=10;
 const SHOWT={parade:4100,jackpot:4550,balloons:4450,popcorn:4450,eggs:4450,fleet:4450,shower:4450,bump:3650,purse:4400,trapfl:3450,floors:4000,sneeze:3900,jars:3100,pan:4050,giant:4000,kraken:4000,herd:3850,dactyl:4350,whirl:4050,ghosts:4050,quake:4050,broad:4400,meteor:4400,zerog:4100,warp:3400,ufo:4550,spinr:4000,surge:3600};
-export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='move'?e.path.length*340+80:(e.t==='big'?SHOWT[e.k]:DUR[e.t]||0)*PACE+(e.t==='place'&&e.k===1?2600:0)),0);
+export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='move'?e.path.length*340+80:(e.t==='big'?SHOWT[e.k]:DUR[e.t]||0)*PACE+(e.ms&&e.t==='card'?e.ms+150:0)+(e.t==='place'&&e.k===1?2600:0)),0);
 
 export function newGame(players,turns,rng,board='midway'){
   setBoard(board);setShut(B.season2);const S={b:board,turns,round:1,order:[],cur:0,phase:'order',pl:{},star:0,traps:[],left:0,opts:null,mg:null,mgn:0,bag:{},after:null,skip:0,pot:B.TREE?8:0,ek:null};
@@ -39,7 +39,7 @@ export function newGame(players,turns,rng,board='midway'){
   S.order=shuffle(rng,players.map(p=>p.id));
   const fr=n=>n!==START&&!B.closed.includes(NODES[n].path),far=n=>fr(n)&&dist(START,n)>5&&dist(START,n)<(B.big?34:99);
   if(B.k==='candy')S.star=pick(rng,B.HOUSES);else if(B.k==='xmas')S.star=B.TOP;else if(B.k==='realm'){S.star=pick(rng,STARS.filter(n=>fr(n)&&NODES[n].rl==='i'));S.star2=pick(rng,STARS.filter(n=>fr(n)&&NODES[n].rl==='f'&&dist(START,n)>5));}else S.star=pick(rng,STARS.filter(far));
-  if(DECK[B.id])plan(S,rng);
+  if(DECK[B.id]){plan(S,rng);if(B.id==='kitchen')S.hu=0;if(B.id==='cove')S.kg=0;if(B.id==='midway')S.cl=0;}
   return S;}
 const add=(S,p,d)=>{const q=S.pl[p],b=q.orn;q.orn=Math.max(0,q.orn+d);return q.orn-b;};
 const giveItem=(S,p,k)=>{const q=S.pl[p];if(q.items.length>=MAXI)return false;q.items.push(k);return true;};
@@ -57,8 +57,8 @@ export const GOOD=['g','up','gift','rkt','gem'];
 function low(r,t,used){const L=B.LOW,f=L.filter(n=>!used.has(n)),k=B.id==='space'?['gift','rkt','gem',...Array(B.big?3:2).fill('g')]:['gift',...Array(B.big?5:4).fill('g')];while(k.length<f.length)k.push(LOWT[(k.length-(B.big?6:5))%LOWT.length]);let best=null,bs=99;
   for(let i=0;i<60&&bs;i++){const s=shuffle(r,k),m={};f.forEach((n,j)=>m[n]=s[j]);const ok=n=>!m[n]||GOOD.includes(m[n]);let c=0;for(let j=1;j<L.length;j++){if(ok(L[j-1])&&ok(L[j]))c+=2;if(m[L[j]]&&m[L[j]]===m[L[j-1]])c++;}if(c<bs){bs=c;best=m;}}Object.assign(t,best);}
 // reached the top without buying: only that player tumbles back down
-function fall(S,ev,p,no){const q=S.pl[p];ev.push({t:'fall',p,no:no?1:0});q.pos=START;q.slow=0;S.left=0;}
-function shakeTree(S,ev,r){for(const p of S.order){S.pl[p].pos=START;S.pl[p].slow=0;}S.traps=[];S.left=0;dress(S,r);ev.push({t:'shake',tt:S.tt,lk:S.lk});}
+function fall(S,ev,p,no){const q=S.pl[p];q.pos=START;q.slow=0;S.left=0;ev.push({t:'fall',p,no:no?1:0});}
+function shakeTree(S,ev,r){for(const p of S.order){S.pl[p].pos=START;S.pl[p].slow=0;}S.traps=[];S.left=0;dress(S,r);swallow(S);ev.push({t:'shake',tt:S.tt,lk:S.lk});}
 const dst=(S,n,p)=>{const d=toStar(S,n,S.pl[p].items.includes('key'));return d<99?d:null;};
 // things offered as you walk by
 function offer(S,p,n){const q=S.pl[p],t=typ(S,n);let e,o;
@@ -67,21 +67,25 @@ function offer(S,p,n){const q=S.pl[p],t=typ(S,n);let e,o;
   else if(t==='up'&&S.left>0&&q.orn>=CLIMB){const l=links(S).find(l=>l.a===n);e='climb';o=[{k:'climb',c:CLIMB,to:l.b,d:dst(S,l.b,p)},{k:'stay',d:dst(S,n,p)}];}
   else return false;S.phase='ev';S.ek=e;S.opts=o;S.pas=1;return true;}
 function passed(S,ev,r,p,x){const q=S.pl[p],k=S.ek;S.phase='end';S.opts=null;S.ek=null;S.pas=0;
+  if(k==='guard'&&x.k!=='stay'){if(x.k==='pay')ev.push({t:'say',p,k:'toll',d:add(S,p,-10)});else if(r()<.5){S.kg=3;q.deal=1;ev.push({t:'guard',k:'won',p,n:S.sk});}else{const f=q.pos;q.pos=B.back(f,10);S.left=0;ev.push({t:'guard',k:'lost',p,n:S.sk,d:add(S,p,-10),from:f,to:q.pos});S.sk=null;return;}S.phase='star';return;}
   if(k==='shop'&&x.k!=='stay'){add(S,p,-x.c);giveItem(S,p,x.k);ev.push({t:'shop',p,k:x.k,c:x.c});}
   if(x.k==='climb'){const f=q.pos;add(S,p,-x.c);q.pos=x.to;S.left=0;ev.push({t:'link',p,from:f,to:x.to,up:1,c:x.c});arrive(S,ev,r,p,f);return;}
   if(x.k==='knock'){const n=q.pos;add(S,p,-x.c);q.deal=0;if(n===S.star){const w=(S.dud.length>1?2:1)+(S.jb||0);S.jb=0;q.st+=w;S.dud=[];S.star=pick(r,B.HOUSES.filter(h=>h!==n));ev.push({t:'house',p,n,win:1,c:x.c,w});}else{S.dud.push(n);S.left=0;q.pos=B.back(n,5);ev.push({t:'house',p,n,win:0,c:x.c,to:q.pos});return;}}
   if(S.left>0)walk(S,ev,r);else land(S,ev,r);}
 // dropped right on a star by something other than walking
-function arrive(S,ev,r,p,from){const q=S.pl[p],t=q.pos!==from&&starAt(S,q.pos);if(!t)return;if(q.orn>=price(q,t)){S.phase='star';S.sk=t.n;}else if(B.k==='xmas')fall(S,ev,p);}
-const runOver=(S,p)=>others(S,p).filter(o=>B.CROSS.includes(S.pl[o].pos)).map(o=>{const a=S.pl[o].pos,b=B.back(a,3);S.pl[o].pos=b;return[o,add(S,o,-10),a,b];});
+function arrive(S,ev,r,p,from){const q=S.pl[p],t=q.pos!==from&&starAt(S,q.pos);if(!t)return;if(q.orn>=price(q,t)){if(kept(S))return guard(S,q,t.n,t);S.phase='star';S.sk=t.n;}else if(B.k==='xmas')fall(S,ev,p);}
+// the coaster track. In Party Park it throws people from further away the faster it gets
+export const track=S=>{const z=new Set(B.CROSS);if(P(0,1))for(let i=0;i<Math.min(3,1+(S.cl||0));i++)for(const n of[...z]){for(const m of NODES[n].next)z.add(m);z.add(B.back(n,1));}z.delete(START);for(const t of B.TRAINS)z.delete(t);return[...z];};
+const runOver=(S,p,z=track(S))=>others(S,p).filter(o=>z.includes(S.pl[o].pos)).map(o=>{const a=S.pl[o].pos,b=P(B.back(a,3),START);S.pl[o].pos=b;return[o,add(S,o,P(-10,-10-5*Math.min(3,S.cl||0))),a,b];});
 // things that happen to the whole board as a new turn begins
 function boardTurn(S,ev,r){
-  S.sg=0;const nx=S.nx;S.nx=null;if(nx)show(S,ev,r,nx);
-  if(B.BELT){const who=S.order.filter(p=>B.BELT.includes(S.pl[p].pos)).map(p=>{const a=S.pl[p].pos,i=B.BELT.indexOf(a)-3,b=i<0?B.RIVER_OUT:B.BELT[i];S.pl[p].pos=b;return[p,i<0?add(S,p,-5):0,a,b];});if(who.length)ev.push({t:'belt',who});}
+  S.sg=Math.max(0,(S.sg||0)-1);const nx=S.nx;S.nx=null;if(nx)show(S,ev,r,nx);
+  if(B.BELT){const who=S.order.filter(p=>B.BELT.includes(S.pl[p].pos)).map(p=>{const a=S.pl[p].pos,i=B.BELT.indexOf(a)-P(3,6),b=i<0?B.RIVER_OUT:B.BELT[i];S.pl[p].pos=b;return[p,i<0?add(S,p,P(-5,-10)):0,a,b];});if(who.length)ev.push({t:'belt',who});}
   if(B.id==='manor'){if(S.dark){S.dark=0;S.dk=2;ev.push({t:'lights',on:1});}else if(--S.dk<=0){S.dark=1;S.mx=haunt(S,r);const[a,b]=shuffle(r,S.order),x=S.pl[a].pos,y=S.pl[b].pos;S.pl[a].pos=y;S.pl[b].pos=x;ev.push({t:'lights',on:0,mx:S.mx,sw:x===y?null:[a,b,y,x]});}}
-  if(B.k==='dino'){if(--S.sn<=0){S.sn=3;const L=S.thaw?B.FLOE2:B.FLOE,out=S.thaw?B.FLOE2_OUT:B.FLOE_OUT;S.thaw=S.thaw?0:1;const who=S.order.filter(p=>L.includes(S.pl[p].pos)).map(p=>{const f=S.pl[p].pos;S.pl[p].pos=out;return[p,add(S,p,-8),f];});S.traps=S.traps.filter(t=>!L.includes(t.n));setShut(S.thaw?B.season:B.season2);ev.push({t:'erupt',thaw:S.thaw,who,to:out});}
-    if(!nx)stalk(S,ev,r,rank(S,S.order)[0],9,null);}
-  if(B.k==='north'&&--S.tr<=0){S.tr=P(3,2);ev.push({t:'train',p:null,from:B.TRAINS[0],to:B.TRAINS[1],hit:runOver(S,null),g:0,stay:1,auto:1});}
+  if(B.k==='dino'){if(--S.sn<=0){S.sn=3;const L=S.thaw?B.FLOE2:B.FLOE,out=S.thaw?B.FLOE2_OUT:B.FLOE_OUT;S.thaw=S.thaw?0:1;const who=S.order.filter(p=>L.includes(S.pl[p].pos)).map(p=>{const f=S.pl[p].pos;S.pl[p].pos=out;return[p,add(S,p,P(-8,-15)),f];});S.traps=S.traps.filter(t=>!L.includes(t.n));setShut(S.thaw?B.season:B.season2);ev.push({t:'erupt',thaw:S.thaw,who,to:out});}
+    if(P(0,1)){if(!nx)hunt(S,ev,r);}else if(!nx)stalk(S,ev,r,rank(S,S.order)[0],9,null);}
+  if(B.k==='north'&&--S.tr<=0){S.tr=P(3,2);ev.push({t:'train',p:null,from:B.TRAINS[0],to:B.TRAINS[1],hit:runOver(S,null),g:0,stay:1,auto:1});S.cl=(S.cl||0)+1;}
+  if(DECK[B.id])threat(S,ev,r);
   if(B.id==='cove'){if(--S.sn<=0)tide(S,ev,r);}
   else if(B.k==='ice'&&--S.sn<=0){S.sn=2;S.thaw=S.thaw?0:1;const who=S.thaw?S.order.filter(p=>B.FLOE.includes(S.pl[p].pos)).map(p=>{const f=S.pl[p].pos;S.pl[p].pos=B.FLOE_OUT;return[p,add(S,p,-6),f];}):[];if(S.thaw)S.traps=S.traps.filter(t=>!B.FLOE.includes(t.n));setShut(S.thaw?B.season:null);ev.push({t:'season',thaw:S.thaw,who,to:B.FLOE_OUT});}
   if(B.k==='realm'&&--S.wc<=0){S.wc=2;S.war+=Math.floor(r()*3)-1;const win=S.war>0?'f':S.war<0?'i':S.rg==='f'?'i':'f',lose=win==='f'?'i':'f',flip=win!==S.rg?1:0;S.rg=win;S.war=0;
@@ -89,9 +93,9 @@ function boardTurn(S,ev,r){
   if(DECK[B.id]&&S.round<S.turns)plan(S,r);}
 
 // ---- the big shows. Every Party Park board has its own deck, and the next one is announced a turn early so there is time to plan
-export const DECK={midway:['parade','jackpot','balloons','bump'],cove:['broad','kraken','fleet','whirl'],manor:['trapfl','purse','floors','ghosts'],kitchen:['pan','giant','popcorn','sneeze','jars'],dino:['herd','dactyl','eggs','quake'],space:['meteor','ufo','zerog','warp','shower','surge','spinr']};
+export const DECK={midway:['parade','jackpot','balloons','bump'],cove:['broad','kraken','fleet','whirl'],manor:['trapfl','purse','floors','ghosts'],kitchen:['pan','popcorn','sneeze','jars'],dino:['herd','dactyl','eggs','quake'],space:['meteor','ufo','zerog','warp','shower','surge','spinr']};
 // is something else already due next turn?
-const busy=S=>B.id==='cove'?S.sn===1:B.id==='midway'?S.tr===1:B.id==='manor'?!!S.dark||S.dk===1:B.id==='dino'?S.sn!==3:false;
+const busy=S=>B.id==='space'?S.round>=holeAt(S)-1:B.id==='kitchen'?S.hu>=HUNGRY-1:B.id==='cove'?S.sn===1:B.id==='midway'?S.tr===1:B.id==='manor'?!!S.dark||S.dk===1:B.id==='dino'?S.sn!==3:false;
 const last=S=>rank(S,S.order).at(-1);
 function plan(S,r){if(busy(S)){S.nx=null;return;}let b=S.db;if(!b||!b.length){b=shuffle(r,DECK[B.id]);if(b.at(-1)===S.dl)b.unshift(b.pop());}const k=b.pop();S.db=b;S.dl=k;const nx={k};
   const at=S.order.map(p=>S.pl[p].pos);
@@ -100,9 +104,29 @@ function plan(S,r){if(busy(S)){S.nx=null;return;}let b=S.db;if(!b||!b.length){b=
   if(k==='trapfl'){const f=wpick(r,[...Array(B.D.F-1)].map((_,i)=>[i+1,1+3*at.filter(n=>B.floor(n)===i+1).length]))[0];nx.z=B.IDS.main.filter(n=>B.floor(n)===f&&Math.abs(NODES[n].y-f*B.D.dy)<.6);}
   if(k==='pan'){const a=NODES[B.fwd(pick(r,at),6)];nx.z=NODES.filter(n=>n.id!==START&&Math.hypot(n.x-a.x,n.z-a.z)<7.4*Math.min(B.f,1.2)).map(n=>n.id);}
   S.nx=nx;}
+// ---- every board has one danger that keeps building until the last turn
+export const HUNGRY=3;
+// the black hole opens for the last third of the game
+export const holeAt=S=>S.turns-Math.max(2,Math.ceil(S.turns/3))+1;
+const rowsUp=()=>Math.max(...B.IDS.main.map(n=>NODES[n].row));
+const swallow=S=>{if(S.bh==null||!S.tt)return;for(const n of B.IDS.main)if(n!==START&&n!==B.TOP&&ring(n)<=S.bh)S.tt[n]='void';S.lk=S.lk.filter(l=>{if(S.tt[l.a]!=='void'&&S.tt[l.b]!=='void')return true;for(const n of[l.a,l.b])if(S.tt[n]!=='void')S.tt[n]='g';return false;});};
+// pulled into the hole and thrown out the other side, somewhere on the rings above it
+const pull=(S,r,p,d=10)=>{const a=S.pl[p].pos,L=B.IDS.main.filter(n=>ring(n)>S.bh&&ring(n)<=S.bh+2&&n!==B.TOP&&S.tt[n]!=='void'),to=pick(r,L);S.pl[p].pos=to;S.pl[p].slow=0;return[p,add(S,p,-d),a,to];};
+function threat(S,ev,r){
+  if(B.id==='cove'&&S.kg&&--S.kg===0)ev.push({t:'guard',k:'back',n:S.star});
+  if(B.id==='manor'&&S.round>=2){if(!S.gh){S.gh={p:rank(S,S.order)[0]};ev.push({t:'haunt',k:'new',p:S.gh.p});}else{const p=S.gh.p,d=add(S,p,-8),e={t:'haunt',k:'take',p,d};if(!d){e.from=S.pl[p].pos;e.to=S.pl[p].pos=clear(S,B.back(e.from,8));}ev.push(e);}}
+  if(B.id==='kitchen'){S.hu=(S.hu||0)+1;if(S.hu>=HUNGRY){S.hu=0;show(S,ev,r,{k:'giant'});}}
+  if(B.id==='space'&&S.round>=holeAt(S)){S.bh=S.bh==null?-1:Math.min(S.bh+1,Math.floor(rowsUp()/2));const who=S.order.filter(p=>!riding(S,p)&&ring(S.pl[p].pos)<=S.bh);swallow(S);S.traps=S.traps.filter(t=>S.tt[t.n]!=='void');ev.push({t:'hole',row:S.bh,who:who.map(p=>pull(S,r,p)),tt:S.tt,lk:S.lk});}}
+// the T. rex picks one player and stays on them until it bites or they have outrun it three times
+function hunt(S,ev,r){if(!S.hunt||S.hunt.n<=0){const L=rank(S,S.order).filter(p=>p!==S.hl);S.hunt={p:L[0],n:3};S.hl=L[0];ev.push({t:'hunt',k:'new',p:L[0]});return;}
+  const h=S.hunt;h.n--;stalk(S,ev,r,h.p,11,null);if(ev.findLast(e=>e.t==='rex')?.hit.some(x=>x[0]===h.p))S.hunt=null;else if(h.n<=0){S.hunt=null;ev.push({t:'hunt',k:'safe',p:h.p,d:add(S,h.p,15)});}}
+// the Kraken sits on the star. Pay it, fight it, or walk on by
+function guard(S,q,n,st){S.phase='ev';S.ek='guard';S.pas=1;S.sk=n;S.opts=[...(q.orn>=price(q,st)+10?[{k:'pay',c:10}]:[]),{k:'fight'},{k:'stay'}];}
+const kept=S=>B.id==='cove'&&!S.kg&&P(0,1);
 const clear=(S,n)=>{let i=0;while((starAt(S,n)||n===B.TOP)&&i++<4)n=B.back(n,1);return n;};
 // the space straight above or below on the tower
-export const rowTo=(n,k)=>{const q=NODES[n].row+k,L=B.IDS.main.filter(m=>NODES[m].row===q&&m!==B.TOP);if(NODES[n].row<-1||!L.length)return null;return L.sort((a,b)=>Math.abs(NODES[a].x-NODES[n].x)-Math.abs(NODES[b].x-NODES[n].x))[0];};
+export const ring=n=>{let m=n;while(NODES[m].row===-2&&m<B.TOP)m++;return n===B.TOP||m===B.TOP?rowsUp()+1:NODES[m].row;};
+export const rowTo=(n,k)=>{const q=ring(n)+k,L=B.IDS.main.filter(m=>NODES[m].row===q&&m!==B.TOP);if(ring(n)<-1||q<-1||!L.length)return null;return L.sort((a,b)=>Math.abs(NODES[a].x-NODES[n].x)-Math.abs(NODES[b].x-NODES[n].x))[0];};
 const onto=(S,n,t)=>{if(S.tt)S.tt[n]=t;else(S.mx??={})[n]=t;};
 export const took=(S,n)=>{if(S.tt)S.tt[n]='g';else if(S.mx)delete S.mx[n];};
 // scatter prizes on plain spaces, mostly where people are about to walk
@@ -112,36 +136,36 @@ function show(S,ev,r,{k,z,row}){const e={t:'big',k,m:[],z:z||[]},mv=(p,to,d=0)=>
   const rain=(a,b,n,t)=>{e.g=Object.fromEntries(S.order.map(p=>[p,add(S,p,rnd(a,b))]));const l=last(S);e.o=l;e.g[l]+=add(S,l,8);const i=rItem(r);if(giveItem(S,l,i))e.i=i;e.dr=scatter(S,r,n,t);};
   const turn=()=>{const L=S.order.map(p=>S.pl[p].pos),j=rnd(1,S.order.length-1);S.order.forEach((p,i)=>mv(p,L[(i+j)%L.length]));};
   switch(k){
-    case 'parade':for(const p of S.order)mv(p,clear(S,B.fwd(S.pl[p].pos,5)),3);break;
-    case 'herd':for(const p of S.order)mv(p,clear(S,B.fwd(S.pl[p].pos,rnd(3,9))));break;
-    case 'bump':for(const p of S.order){const n=rnd(2,6);mv(p,clear(S,r()<.55?B.fwd(S.pl[p].pos,n):B.back(S.pl[p].pos,n)));}break;
-    case 'sneeze':{const l=last(S);for(const p of S.order)mv(p,clear(S,p===l?B.fwd(S.pl[p].pos,9):B.back(S.pl[p].pos,rnd(2,5))));e.o=l;break;}
-    case 'jackpot':{e.a={};let v=5;for(const p of S.order){e.a[p]=add(S,p,-5);v-=e.a[p];}e.w=pick(r,S.order);e.v=add(S,e.w,v);break;}
+    case 'parade':for(const p of S.order)mv(p,clear(S,B.fwd(S.pl[p].pos,8)),5);break;
+    case 'herd':for(const p of S.order)mv(p,clear(S,B.fwd(S.pl[p].pos,rnd(6,14))));break;
+    case 'bump':for(const p of S.order){const n=rnd(5,12);mv(p,clear(S,r()<.55?B.fwd(S.pl[p].pos,n):B.back(S.pl[p].pos,n)));}break;
+    case 'sneeze':{const l=last(S);for(const p of S.order)mv(p,clear(S,p===l?B.fwd(S.pl[p].pos,14):B.back(S.pl[p].pos,rnd(6,10))));e.o=l;break;}
+    case 'jackpot':{e.a={};let v=10;for(const p of S.order){e.a[p]=add(S,p,-10);v-=e.a[p];}e.w=pick(r,S.order);e.v=add(S,e.w,v);break;}
     case 'balloons':rain(1,4,8,'gift');break;
     case 'popcorn':rain(2,6,7,'gift');break;
     case 'eggs':rain(1,4,8,'gift');break;
     case 'fleet':rain(3,8,7,'chest');break;
     case 'shower':rain(4,9,6,'gem');break;
-    case 'kraken':case 'giant':grab(12);break;
+    case 'kraken':case 'giant':grab(20);break;
     case 'whirl':case 'ghosts':case 'quake':turn();break;
-    case 'broad':for(const p of S.order)if(z.includes(S.pl[p].pos))mv(p,clear(S,B.back(S.pl[p].pos,4)),-6);e.dr=shuffle(r,z.filter(n=>['g','r'].includes(typ(S,n))&&NODES[n].path==='main'&&!S.order.some(p=>S.pl[p].pos===n))).slice(0,4);e.dr.forEach(n=>onto(S,n,'chest'));break;
-    case 'pan':for(const p of S.order)if(z.includes(S.pl[p].pos))mv(p,clear(S,r()<.6?B.fwd(S.pl[p].pos,rnd(6,11)):B.back(S.pl[p].pos,rnd(4,8))),4);break;
-    case 'trapfl':for(const p of S.order)if(z.includes(S.pl[p].pos)){const a=NODES[S.pl[p].pos],f=B.floor(a.id)-1;mv(p,clear(S,B.IDS.main.filter(n=>B.floor(n)===f&&Math.abs(NODES[n].y-f*B.D.dy)<.6).sort((x,y)=>Math.abs(NODES[x].x-a.x)-Math.abs(NODES[y].x-a.x))[0]),-5);}break;
+    case 'broad':for(const p of S.order)if(z.includes(S.pl[p].pos))mv(p,clear(S,B.back(S.pl[p].pos,9)),-12);e.dr=shuffle(r,z.filter(n=>['g','r'].includes(typ(S,n))&&NODES[n].path==='main'&&!S.order.some(p=>S.pl[p].pos===n))).slice(0,4);e.dr.forEach(n=>onto(S,n,'chest'));break;
+    case 'pan':for(const p of S.order)if(z.includes(S.pl[p].pos))mv(p,clear(S,r()<.6?B.fwd(S.pl[p].pos,rnd(10,16)):B.back(S.pl[p].pos,rnd(8,12))),6);break;
+    case 'trapfl':for(const p of S.order)if(z.includes(S.pl[p].pos)){const a=NODES[S.pl[p].pos],f=B.floor(a.id)-1;mv(p,clear(S,B.IDS.main.filter(n=>B.floor(n)===f&&Math.abs(NODES[n].y-f*B.D.dy)<.6).sort((x,y)=>Math.abs(NODES[x].x-a.x)-Math.abs(NODES[y].x-a.x))[0]),-10);}break;
     case 'floors':for(const p of S.order){const a=NODES[S.pl[p].pos],f=(B.floor(a.id)+1)%B.D.F;mv(p,clear(S,B.IDS.main.filter(n=>B.floor(n)===f&&Math.abs(NODES[n].y-f*B.D.dy)<.6&&n!==START).sort((x,y)=>Math.abs(NODES[x].x-a.x)-Math.abs(NODES[y].x-a.x))[0]));}break;
     case 'purse':{const a=S.order.slice().sort((x,y)=>S.pl[y].orn-S.pl[x].orn)[0],b=S.order.slice().sort((x,y)=>S.pl[x].orn-S.pl[y].orn).find(q=>q!==a),x=S.pl[a].orn,y=S.pl[b].orn;S.pl[a].orn=y;S.pl[b].orn=x;e.o=a;e.w=b;e.g={[a]:y-x,[b]:x-y};break;}
     case 'jars':S.dud=[];S.star=pick(r,B.HOUSES);S.jb=1;break;
-    case 'dactyl':{const l=last(S);mv(l,B.back(S.star,3),5);e.o=l;break;}
-    case 'meteor':for(const p of on)if(z.includes(S.pl[p].pos))mv(p,rowTo(S.pl[p].pos,-1)??START,-5);e.dr=shuffle(r,z.filter(n=>['g','r'].includes(typ(S,n)))).slice(0,3);e.dr.forEach(n=>onto(S,n,'gem'));break;
-    case 'zerog':for(const p of on){const n=rowTo(S.pl[p].pos,1);if(n!=null)mv(p,n);}e.g=Object.fromEntries(S.order.filter(p=>!e.m.some(x=>x[0]===p)).map(p=>[p,add(S,p,6)]));break;
+    case 'dactyl':{const l=last(S);mv(l,B.back(S.star,3),10);e.o=l;break;}
+    case 'meteor':for(const p of on)if(z.includes(S.pl[p].pos))mv(p,rowTo(S.pl[p].pos,-2)??START,-10);e.dr=shuffle(r,z.filter(n=>['g','r'].includes(typ(S,n)))).slice(0,3);e.dr.forEach(n=>onto(S,n,'gem'));break;
+    case 'zerog':for(const p of on){const n=rowTo(S.pl[p].pos,2)??rowTo(S.pl[p].pos,1);if(n!=null)mv(p,n);}e.g=Object.fromEntries(S.order.filter(p=>!e.m.some(x=>x[0]===p)).map(p=>[p,add(S,p,6)]));break;
     case 'ufo':{const L=S.order.slice().sort((a,b)=>S.pl[b].pos-S.pl[a].pos),a=L[0],b=L.at(-1),x=S.pl[a].pos,y=S.pl[b].pos;if(x===y){e.g=Object.fromEntries(S.order.map(p=>[p,add(S,p,5)]));break;}mv(a,y);mv(b,x);e.o=a;e.w=b;break;}
-    case 'warp':for(const p of S.order)S.pl[p].wd=1;break;
-    case 'surge':S.sg=1;break;
+    case 'warp':for(const p of S.order)S.pl[p].wd=3;break;
+    case 'surge':S.sg=3;break;
     case 'spinr':{const fix=new Set([START,B.TOP,...S.lk.flatMap(l=>[l.a,l.b])]),rows=[...new Set(B.IDS.main.map(n=>NODES[n].row))].filter(q=>q>=-1);for(const q of rows){const L=B.IDS.main.filter(n=>NODES[n].row===q&&!fix.has(n)),t=shuffle(r,L.map(n=>S.tt[n]));L.forEach((n,i)=>S.tt[n]=t[i]);}for(const p of on){const L=B.IDS.main.filter(n=>NODES[n].row===NODES[S.pl[p].pos].row&&n!==B.TOP),i=L.indexOf(S.pl[p].pos);if(L.length>1)mv(p,L[(i+4)%L.length]);}break;}
   }for(const m of e.m)if(S.pl[m[0]].pos===START&&B.RAIL)S.pl[m[0]].slow=0;ev.push(e);}
 // Pirate Cove. High tide swallows the beaches and everybody on them. Low tide leaves treasure lying on the sand
 const sunk=(S,r)=>{const o={},L=B.BEACH.concat(B.FLOE).filter(n=>['g','r'].includes(NODES[n].t));shuffle(r,L).slice(0,Math.ceil(L.length*.6)).forEach(n=>o[n]='chest');return o;};
 function tide(S,ev,r){S.sn=2;S.thaw=S.thaw?0:1;const wet=S.order.filter(p=>B.BEACH.includes(S.pl[p].pos)||B.FLOE.includes(S.pl[p].pos)),e={t:'season',thaw:S.thaw,who:[],cove:1};
-  if(S.thaw){const L=B.SHORE.filter(n=>!starAt(S,n));for(const p of wet){const f=S.pl[p].pos,to=pick(r,L);S.pl[p].pos=to;e.who.push([p,add(S,p,-6),f,to]);}S.traps=S.traps.filter(t=>!B.FLOE.includes(t.n)&&!B.BEACH.includes(t.n));S.mx=Object.fromEntries(B.BEACH.map(n=>[n,'wave']));}
+  if(S.thaw){const L=B.SHORE.filter(n=>!starAt(S,n));for(const p of wet){const f=S.pl[p].pos,to=pick(r,L);S.pl[p].pos=to;e.who.push([p,add(S,p,-10),f,to]);}S.traps=S.traps.filter(t=>!B.FLOE.includes(t.n)&&!B.BEACH.includes(t.n));S.mx=Object.fromEntries(B.BEACH.map(n=>[n,'wave']));}
   else{for(const p of wet)e.who.push([p,add(S,p,8),S.pl[p].pos,S.pl[p].pos]);S.mx=sunk(S,r);}
   setShut(S.thaw?B.season:null);ev.push(e);}
 
@@ -150,7 +174,7 @@ const haunt=(S,r)=>{const fix=new Set([START]);for(const l of B.LINKS){fix.add(l
 // the T. rex runs along the trail toward somebody and bites whoever it catches first
 export const trail=(a,b)=>{const q=[[a]],s=new Set([a]);while(q.length){const p=q.shift(),n=p.at(-1);if(n===b)return p.slice(1);for(const m of NODES)if(!s.has(m.id)&&(m.next.includes(n)||NODES[n].next.includes(m.id))&&!B.closed.includes(m.path)&&!shutNow(m.path)){s.add(m.id);q.push([...p,m.id]);}}return[];};
 const shutNow=p=>(B.season.includes(p)&&!canGo2(p))||(B.season2.includes(p)&&!canGo2(p)),canGo2=p=>{const e=NODES.find(n=>n.path!==p&&n.next.some(m=>NODES[m].path===p));return!e||canGo(e.id,e.next.find(m=>NODES[m].path===p),true);};
-function stalk(S,ev,r,who,n,by){const path=[],full=trail(S.rex,S.pl[who].pos);for(const m of full.slice(0,n)){path.push(m);if(S.order.some(p=>S.pl[p].pos===m&&p!==by))break;}if(path.length)S.rex=path.at(-1);const hit=S.order.filter(p=>p!==by&&S.pl[p].pos===S.rex).map(p=>{const a=S.pl[p].pos,b=B.back(a,4);S.pl[p].pos=b;return[p,add(S,p,-8),a,b];});if(by)add(S,by,-hit.reduce((a,h)=>a+h[1],0));ev.push({t:'rex',path,hit,o:who,by});}
+function stalk(S,ev,r,who,n,by){const path=[],full=trail(S.rex,S.pl[who].pos);for(const m of full.slice(0,n)){path.push(m);if(S.order.some(p=>S.pl[p].pos===m&&p!==by))break;}if(path.length)S.rex=path.at(-1);const hit=S.order.filter(p=>p!==by&&S.pl[p].pos===S.rex).map(p=>{const a=S.pl[p].pos,b=B.back(a,P(4,12));S.pl[p].pos=b;return[p,add(S,p,P(-8,-15)),a,b];});if(by)add(S,by,-hit.reduce((a,h)=>a+h[1],0));ev.push({t:'rex',path,hit,o:who,by});}
 // walk until a decision, or land
 function walk(S,ev,r){const p=S.order[S.cur],q=S.pl[p];let path=[];const flush=()=>{if(path.length){ev.push({t:'move',p,path,left:S.left});path=[];}};
   while(S.left>0){let to;
@@ -159,9 +183,10 @@ function walk(S,ev,r){const p=S.order[S.cur],q=S.pl[p];let path=[];const flush=(
       if(nx.length>1){flush();S.phase='junction';S.opts=nx;return;}to=nx[0];}
     const g=gateAt(q.pos,to);if(g){flush();q.items.splice(q.items.indexOf('key'),1);ev.push({t:'gate',p,id:g.id});}
     q.pos=to;q.steps++;S.left--;path.push(to);
+    if(S.gh?.p===p){const o=others(S,p).find(o=>S.pl[o].pos===to);if(o){S.gh.p=o;flush();ev.push({t:'haunt',k:'pass',p,o});}}
     const ti=S.traps.findIndex(t=>t.n===to&&t.k==='icetrap'&&t.by!==p);
     if(ti>=0){const t=S.traps.splice(ti,1)[0];flush();S.left=0;ev.push({t:'trapHit',p,n:to,k:'icetrap',by:t.by});S.phase='end';return;}
-    const st=starAt(S,to);if(st){if(B.k==='xmas')S.left=0;if(q.orn>=price(q,st)){flush();S.phase='star';S.sk=to;return;}if(B.k==='xmas'){flush();fall(S,ev,p);S.phase='end';return;}}
+    const st=starAt(S,to);if(st){if(B.k==='xmas')S.left=0;if(q.orn>=price(q,st)){flush();if(kept(S))return guard(S,q,to,st);S.phase='star';S.sk=to;return;}if(B.k==='xmas'){flush();fall(S,ev,p);S.phase='end';return;}}
     if(S.left>0&&offer(S,p,to)){flush();return;}
   }flush();land(S,ev,r);}
 function gift(S,ev,r,p){const q=S.pl[p];q.gifts++;const box=pick(r,['gift_red','gift_green','gift_blue','gift_gold','gift_purple','bag','bag']);const x=r();
@@ -170,10 +195,11 @@ function gift(S,ev,r,p){const q=S.pl[p];q.gifts++;const box=pick(r,['gift_red','
   const v=5+Math.floor(r()*8);add(S,p,v);ev.push({t:'gift',p,box,k:'orn',v});}
 function land(S,ev,r){const p=S.order[S.cur],q=S.pl[p],n=NODES[q.pos],ty=typ(S,q.pos),own=S.tt?0:S.mx?.[q.pos]===ty&&B.id!=='manor';S.phase='end';if((ty==='shop'||ty==='house')&&S.seen!==q.pos&&offer(S,p,q.pos)){S.seen=q.pos;return;}S.seen=null;
   const ti=S.traps.findIndex(t=>t.n===q.pos&&t.k==='coaltrap'&&t.by!==p);
-  if(ti>=0){const t=S.traps.splice(ti,1)[0];const d=-add(S,p,-10);if(S.pl[t.by])add(S,t.by,d);ev.push({t:'trapHit',p,n:q.pos,k:'coaltrap',by:t.by,d});}
+  if(ti>=0){const t=S.traps.splice(ti,1)[0];const d=-add(S,p,P(-10,-15));if(S.pl[t.by])add(S,t.by,d);ev.push({t:'trapHit',p,n:q.pos,k:'coaltrap',by:t.by,d});}
   switch(ty){
     case 'g':ev.push({t:'orn',p,d:add(S,p,3)});if(r()<(B.closed.includes(n.path)?1:.27))gift(S,ev,r,p);break;
-    case 'r':{const d=add(S,p,-3),e={t:'orn',p,d};if(B.TREE){S.pot=Math.min(40,(S.pot||0)-d);e.pot=S.pot;}ev.push(e);break;}
+    case 'r':{const d=add(S,p,-3),e={t:'orn',p,d};if(B.TREE){S.pot=Math.min(40,(S.pot||0)-d);e.pot=S.pot;}if(B.id==='kitchen'&&S.hu>0){S.hu--;e.fed=1;}ev.push(e);break;}
+    case 'void':{const w=pull(S,r,p,5);ev.push({t:'hole',one:1,row:S.bh,who:[w]});arrive(S,ev,r,p,n.id);break;}
     case 'dig':case 'meat':case 'k':case 'train':case 'sleigh':case 'slope':case 'lake':case 'globe':case 'river':case 'cannon':case 'spin':case 'caramel':case 'slide':case 'bliz':case 'yeti':case 'aurora':case 'worm':case 'rkt':case 'dn':case 'lever':case 'war':case 'gey':case 'poi':case 'bulb':case 'cane':case 'wrap':{
       const o=choices(S,p,ty);S.ek=ty;if(o.length===1){resolve(S,ev,r,p,o[0]);break;}S.phase='ev';S.opts=o;break;}
     case 'up':{const l=links(S).find(l=>l.a===q.pos),f=q.pos;q.pos=l.b;ev.push({t:'link',p,from:f,to:l.b,up:1});arrive(S,ev,r,p,f);break;}
@@ -181,7 +207,7 @@ function land(S,ev,r){const p=S.order[S.cur],q=S.pl[p],n=NODES[q.pos],ty=typ(S,q
     case 'chest':{q.gifts++;took(S,n.id);if(r()<.22&&q.items.length<MAXI){const k=rItem(r);giveItem(S,p,k);ev.push({t:'gift',p,box:'chest',k});break;}const v=8+Math.floor(r()*8);add(S,p,v);ev.push({t:'gift',p,box:'chest',k:'orn',v});break;}
     case 'gem':took(S,n.id);ev.push({t:'say',p,k:'gem',d:add(S,p,10)});break;
     // out in the surf: ride a wave ahead, or meet a shark
-    case 'wave':if(r()<.58){const to=B.fwd(q.pos,5);q.pos=to;ev.push({t:'wave',p,ok:1,from:n.id,to,d:add(S,p,4)});arrive(S,ev,r,p,n.id);}else{const to=B.back(q.pos,3);q.pos=to;ev.push({t:'wave',p,ok:0,from:n.id,to,d:add(S,p,-7)});}break;
+    case 'wave':if(r()<.58){const to=clear(S,B.fwd(q.pos,9));q.pos=to;ev.push({t:'wave',p,ok:1,from:n.id,to,d:add(S,p,8)});arrive(S,ev,r,p,n.id);}else{const to=B.back(q.pos,8);q.pos=to;ev.push({t:'wave',p,ok:0,from:n.id,to,d:add(S,p,-12)});}break;
     case 'snap':q.skip=1;ev.push({t:'snap',p});break;
     case 'jack':q.pos=START;ev.push({t:'jack',p,from:n.id});break;
     case 'fl':ev.push({t:'burn',p,d:add(S,p,-6)});break;
@@ -230,11 +256,11 @@ function resolve(S,ev,r,p,x){const q=S.pl[p],t=S.ek,from=q.pos;S.phase='end';S.o
   switch(t+'.'+x.k){
     case 'dig.deep':{const w=wpick(r,[['chest',40],['item',28],['crab',22],['star',4]])[0],e={t:'dig',p,k:w};add(S,p,-4);if(w==='star')q.st++;else if(w==='crab')e.d=add(S,p,-5);else if(w==='item'){const k=rItem(r);if(giveItem(S,p,k))e.i=k;else{e.k='chest';e.d=add(S,p,10);}}else e.d=add(S,p,10+Math.floor(r()*9));ev.push(e);break;}
     case 'dig.sift':say('sift',add(S,p,3));break;
-    case 'worm.leap':{const x0=r(),k=x0<.35?2:x0<.75?1:0,to=k?rowTo(q.pos,k)??rowTo(q.pos,1)??clear(S,B.fwd(q.pos,4)):START;q.pos=to;ev.push({t:'worm',p,from,to,k});break;}
+    case 'worm.leap':{const x0=r(),k=x0<.35?2:x0<.75?1:0,to=k?rowTo(q.pos,k)??rowTo(q.pos,1)??B.back(B.TOP,2):START;q.pos=to;ev.push({t:'worm',p,from,to,k});break;}
     case 'worm.skip':case 'rkt.skip':say('skip',add(S,p,3));break;
     case 'rkt.blast':add(S,p,-6);q.pos=x.to;ev.push({t:'rkt',p,o:p,from,to:x.to,c:6,up:1});break;
-    case 'rkt.aim':{add(S,p,-4);const o=S.pl[x.o],a=o.pos,to=rowTo(a,-1)??START,d=add(S,x.o,-8);o.pos=to;if(to===START)o.slow=0;add(S,p,-d);ev.push({t:'rkt',p,o:x.o,from:a,to,c:4,d,g:-d,up:0});break;}
-    case 'meat.lure':ev.push({t:'say',p,k:'lure',d:0});stalk(S,ev,r,x.o,10,p);break;
+    case 'rkt.aim':{add(S,p,-4);const o=S.pl[x.o],a=o.pos,to=rowTo(a,-2)??START,d=add(S,x.o,-12);o.pos=to;if(to===START)o.slow=0;add(S,p,-d);ev.push({t:'rkt',p,o:x.o,from:a,to,c:4,d,g:-d,up:0});break;}
+    case 'meat.lure':ev.push({t:'say',p,k:'lure',d:0});if(P(0,1))S.hunt={p:x.o,n:2};stalk(S,ev,r,x.o,10,p);break;
     case 'meat.calm':say('calm',add(S,p,4));break;
     case 'k.pay':say('bribe',add(S,p,-8));break;
     case 'k.face':krampus(S,ev,r,p);break;
@@ -254,7 +280,7 @@ function resolve(S,ev,r,p,x){const q=S.pl[p],t=S.ek,from=q.pos;S.phase='end';S.o
     case 'caramel.fling':add(S,p,-8);S.pl[x.o].slow='c';ev.push({t:'caramel',p:x.o,by:p,c:8});break;
     case 'caramel.stuck':q.slow='c';ev.push({t:'caramel',p});break;
     case 'slide.go':{const hit=others(S,p).filter(o=>S.pl[o].pos===x.to).map(o=>[o,add(S,o,-5)]),g=sum(hit);q.pos=x.to;add(S,p,g);ev.push({t:'slide',p,from,to:x.to,hit,g});break;}
-    case 'bliz.blow':ev.push({t:'bliz',p,m:others(S,p).map(o=>{const a=S.pl[o].pos,b=B.back(a,4);S.pl[o].pos=b;return[o,a,b];})});break;
+    case 'bliz.blow':ev.push({t:'bliz',p,m:others(S,p).map(o=>{const a=S.pl[o].pos,b=B.back(a,P(4,9));S.pl[o].pos=b;return[o,a,b];})});break;
     case 'bliz.freeze':S.pl[x.o].slow='i';ev.push({t:'freeze',p,o:x.o});break;
     case 'yeti.lose':ev.push({t:'yeti',p,o:p,d:add(S,p,-8),g:0});break;
     case 'yeti.rob':{const d=add(S,x.o,-8);add(S,p,-d);ev.push({t:'yeti',p,o:x.o,d,g:-d});break;}
@@ -287,7 +313,7 @@ function krampus(S,ev,r,p){const q=S.pl[p];q.kr++;const o=wpick(r,[['lose',30],[
   ev.push(e);}
 function startMg(S,ev,r,after){const n=S.order.length;let type='ffa';
   if(n>=3){const x=r();if(n%2===0&&n>=4)type=x<.52?'ffa':x<.78?'team':'solo';else type=x<.68?'ffa':'solo';}
-  let bag=S.bag[type];if(!bag||!bag.length){const L=MGS.filter(m=>m.type===type),old=shuffle(r,L.filter(m=>!m.park).map(m=>m.id));bag=old;
+  let bag=S.bag[type];if(!bag||!bag.length){const L=MGS.filter(m=>m.type===type&&P(!m.park,!m.cut)),old=shuffle(r,L.filter(m=>!m.park).map(m=>m.id));bag=old;
     // Party Park: the new games turn up every other time, starting with the ones that belong to this board
     if(P(0,1)){const nw=L.filter(m=>m.park),own=shuffle(r,nw.filter(m=>m.home===B.id).map(m=>m.id)),rest=shuffle(r,nw.filter(m=>m.home!==B.id).map(m=>m.id)),q=own.concat(rest),o=[];while(q.length||old.length){if(q.length)o.push(q.shift());if(old.length)o.push(old.pop());}bag=o.reverse();}S.bag[type]=bag;}
   const id=bag.pop(),o=shuffle(r,S.order);S.mgn++;
@@ -312,7 +338,7 @@ function jump(S,ev,r,p,a){const q=S.pl[p],n=B.hop(a);q.slow=0;S.left=0;S.used=0;
   if(n==null){if(q.orn>=TICKET)ev.push({t:'miss',p,x:a,d:add(S,p,-TICKET)});else{q.skip=1;ev.push({t:'miss',p,x:a,d:0});}return;}
   q.pos=n;q.steps++;ev.push({t:'jump',p,x:a,n});const i=S.traps.findIndex(t=>t.n===n&&t.k==='icetrap'&&t.by!==p);if(i>=0){const t=S.traps.splice(i,1)[0];ev.push({t:'trapHit',p,n,k:'icetrap',by:t.by});return;}land(S,ev,r);}
 
-export function step(S,a,r){useBoard(S);const ev=[];const p=S.order[S.cur],q=S.pl[p];
+export function step(S,a,r){useBoard(S);const ev=P(0,1)?tale(S):[];const p=S.order[S.cur],q=S.pl[p];
   switch(S.phase){
     case 'order':ev.push({t:'intro'},{t:'order',o:S.order.slice()},...(B.k==='candy'?[{t:'houses'}]:B.k==='realm'?[{t:'starmove',to:S.star,w:1},{t:'starmove',to:S.star2,w:2}]:[{t:'starmove',to:S.star,w:1}]),{t:'round',n:1},{t:'turn',p:S.order[0]});S.cur=0;S.phase='turn';return ev;
     case 'turn':
@@ -324,7 +350,7 @@ export function step(S,a,r){useBoard(S);const ev=[];const p=S.order[S.cur],q=S.p
         if(a.k==='warp'){const T=targets(S).map(t=>[dist(q.pos,t.n,true),t]).sort((x,y)=>x[0]-y[0])[0][1],f=q.pos;ev.push({t:'warp',p,from:f,to:T.n});q.pos=T.n;S.used=0;S.left=0;S.phase='end';if(B.k==='candy'){if(offer(S,p,T.n))S.seen=T.n;}else arrive(S,ev,r,p,f);return ev;}
         return null;}
       if(a.a!=='roll')return null;
-      {const ri=rollInfo(S,p);q.slow=0;S.ek=null;S.seen=null;const d=[1+Math.floor(r()*ri.mx)];if(S.dbl||q.wd)d.push(1+Math.floor(r()*10));q.wd=0;S.left=d.reduce((x,y)=>x+y)+(ri.plus||0);S.dbl=0;S.used=0;ev.push({t:'roll',p,d,...(ri.plus?{x:ri.plus}:{})});walk(S,ev,r);return ev;}
+      {const ri=rollInfo(S,p);if(q.slow&&P(0,1)&&(q.sl||0)<2)q.sl=(q.sl||0)+1;else{q.slow=0;q.sl=0;}S.ek=null;S.seen=null;const d=[1+Math.floor(r()*ri.mx)];if(S.dbl||q.wd)d.push(1+Math.floor(r()*10));q.wd=Math.max(0,(q.wd||0)-1);S.left=d.reduce((x,y)=>x+y)+(ri.plus||0);S.dbl=0;S.used=0;ev.push({t:'roll',p,d,...(ri.plus?{x:ri.plus}:{})});walk(S,ev,r);return ev;}
     case 'junction':if(a.a!=='dir'||!S.opts.includes(a.to))return null;S.go=a.to;S.opts=null;walk(S,ev,r);return ev;
     case 'star':{if(a.a!=='buy')return null;const T=starAt(S,S.sk??q.pos);S.sk=null;
       if(a.y&&T){const c=price(q,T);add(S,p,-c);q.deal=0;q.st+=T.w;ev.push({t:'buy',p,c,n:T.n,w:T.w});if(B.k==='xmas'){shakeTree(S,ev,r);S.phase='end';return ev;}if(T.n===B.TOP){S.left=0;q.pos=START;ev.push({t:'slide',p,from:T.n,to:START,k:'top'});S.phase='end';return ev;}newStar(S,ev,r,T.n===S.star2?2:1);}
@@ -344,6 +370,16 @@ export function step(S,a,r){useBoard(S);const ev=[];const p=S.order[S.cur],q=S.p
     case 'final':{for(const[k,n,d]of BONUS){const mx=Math.max(...S.order.map(x=>S.pl[x][k]));if(mx<1)continue;const w=S.order.filter(x=>S.pl[x][k]===mx);for(const x of w)S.pl[x].st++;ev.push({t:'bonus',k,n,d,w,v:mx});}
       endNow(S);S.ended=0;ev.push(...placing(S));return ev;}
   }return null;}
+// ---- cards. Whatever an event did to each player is worked out from the state itself, so a card can never leave anything out
+// row: [player, tickets before, after, stars before, after, space before, after, items gained, items lost, stuck with]
+const SHOWN={trapHit:1,link:1,train:1,sleigh:1,swap:1,caramel:1,freeze:1,cannon:1,spin:1,slide:1,bliz:1,yeti:1,aurora:1,river:1,flip:1,dig:1,geyser:1,house:1,wave:1,worm:1,rkt:1,zap:1,hook:1,jack:1,snap:1,skip:1,miss:1,fall:1,shake:1,haunt:1,guard:1,hunt:1,rex:1,hole:1,belt:1,erupt:1,season:1,lights:1,big:1,thief:1,k:1};
+const HOLD={buy:1};
+const shot=S=>Object.fromEntries(S.order.map(p=>{const q=S.pl[p];return[p,[q.orn,q.st,q.pos,q.items.slice(),q.slow]];}));
+const less=(a,b)=>{const c=b.slice();return a.filter(k=>{const i=c.indexOf(k);if(i>=0){c.splice(i,1);return false;}return true;});};
+function tale(S){const ev=[];let was=shot(S);Object.defineProperty(ev,'push',{value(...L){for(const e of L){Array.prototype.push.call(ev,e);if(e.t==='card'||HOLD[e.t])continue;const now=shot(S);let on=SHOWN[e.t]||(e.t==='starmove'&&ev.some(x=>x.t==='buy'));if(e.t==='rex'&&!e.path.length&&!e.hit.length)on=0;
+    if(on){const rows=[];for(const p of S.order){const a=was[p],b=now[p],g=less(b[3],a[3]),l=less(a[3],b[3]);if(a[0]!==b[0]||a[1]!==b[1]||a[2]!==b[2]||g.length||l.length||a[4]!==b[4])rows.push([p,a[0],b[0],a[1],b[1],a[2],b[2],g,l,a[4]!==b[4]?b[4]||0:0]);}
+      const{m,z,dr,tt,lk,who,path,hit,a:_,g:__,...x}=e;Array.prototype.push.call(ev,{t:'card',k:e.t==='big'?e.k:e.t,x,rows,by:S.order[S.cur>=S.order.length?0:S.cur],ms:e.t==='link'||e.one?3200:rows.length>2?6000:rows.length?5000:3800});}
+    was=now;}return ev.length;}});return ev;}
 export const needs=S=>({turn:1,junction:1,star:1,steal:1,ev:1}[S.phase]?S.order[S.cur]:null);
 export const AUTO={order:'go',mini:'go',end:'go',final:'go'};
 // computer choices. lv 1 easy, 2 medium, 3 hard. Dice are always fair.
@@ -360,7 +396,7 @@ export function cpu(S,r){useBoard(S);const p=S.order[S.cur],q=S.pl[p],lv=q.cpu?(
   if(S.phase==='ev'){if(lv===1)return{a:'ev',i:Math.floor(r()*S.opts.length)};const key=q.items.includes('key'),now=toStar(S,q.pos,key),rich=q.orn>=Math.min(...targets(S).map(t=>price(q,t)))-4;const near=others(S,p).filter(o=>S.pl[o].orn>=COST&&toStar(S,S.pl[o].pos)<9).length,cnt=L=>others(S,p).filter(o=>(L||[]).includes(S.pl[o].pos)).length;
     const f=x=>{let v=(x.g||0)-(x.c||0);if(x.d!=null&&x.k!=='stay'&&x.k!=='send')v+=Math.max(-14,Math.min(20,now-x.d))*(rich?.8:.3)+(x.d===0&&rich?12:0);const k=S.ek+'.'+x.k;
       if(x.o&&S.ek==='cane')v+=(S.pl[x.o].pos-q.pos)*.6;if(B.k==='xmas'&&x.d===0&&q.orn<price(q,targets(S)[0]))v-=25;
-      return v+({'dig.deep':7,'worm.leap':NODES[q.pos].row<1?9:6,'rkt.aim':6+(x.o?Math.max(0,NODES[S.pl[x.o].pos].row)*2:0),'rkt.blast':4,'meat.lure':8+(x.o?S.pl[x.o].orn*.15:0),'shop.dice':10,'shop.key':B.closed.length?6:0,'shop.coaltrap':9,'shop.icetrap':6,'shop.stay':q.orn>24?0:4,'house.knock':x.odds===1?30:x.odds===2?18:12,'climb.climb':2,'dn.drop':2,'lever.flip':links(S).reduce((a,l)=>a+(dist(q.pos,l.up?l.b:l.a)<9?5:0),0),'war.f':S.war*2+(NODES[q.pos].rl==='f'?3:0),'war.i':-S.war*2+(NODES[q.pos].rl==='i'?3:0),'gey.go':B.k!=='realm'?0:S.rg!==NODES[q.pos].rl?5:-4,'poi.stuck':-5,'wrap.stuck':-5,'poi.fling':5,'wrap.fling':5,'bulb.plug':-7.2,'k.face':-7-q.orn*.12-q.st*2,'lake.dash':-9,'caramel.stuck':rich&&now<4?-1:-5,'caramel.fling':near?7:4,'bliz.blow':2+near*5,'bliz.freeze':4+near*3,'yeti.star':near&&now>9?14:0,'aurora.item':7,'aurora.deal':now<25?8.5:5,'slope.go':cnt(B.SLOPE)*6,'river.ride':cnt(B.RIVER)*5,'train.ride':cnt(B.CROSS)*10,'train.send':cnt(B.CROSS)*10}[k]||0);};
+      return v+({'guard.pay':34,'guard.fight':14-(q.orn>=price(q,targets(S)[0])+10?4:0),'dig.deep':7,'worm.leap':NODES[q.pos].row<1?9:6,'rkt.aim':6+(x.o?Math.max(0,NODES[S.pl[x.o].pos].row)*2:0),'rkt.blast':4,'meat.lure':8+(x.o?S.pl[x.o].orn*.15:0),'shop.dice':10,'shop.key':B.closed.length?6:0,'shop.coaltrap':9,'shop.icetrap':6,'shop.stay':q.orn>24?0:4,'house.knock':x.odds===1?30:x.odds===2?18:12,'climb.climb':2,'dn.drop':2,'lever.flip':links(S).reduce((a,l)=>a+(dist(q.pos,l.up?l.b:l.a)<9?5:0),0),'war.f':S.war*2+(NODES[q.pos].rl==='f'?3:0),'war.i':-S.war*2+(NODES[q.pos].rl==='i'?3:0),'gey.go':B.k!=='realm'?0:S.rg!==NODES[q.pos].rl?5:-4,'poi.stuck':-5,'wrap.stuck':-5,'poi.fling':5,'wrap.fling':5,'bulb.plug':-7.2,'k.face':-7-q.orn*.12-q.st*2,'lake.dash':-9,'caramel.stuck':rich&&now<4?-1:-5,'caramel.fling':near?7:4,'bliz.blow':2+near*5,'bliz.freeze':4+near*3,'yeti.star':near&&now>9?14:0,'aurora.item':7,'aurora.deal':now<25?8.5:5,'slope.go':cnt(B.SLOPE)*6,'river.ride':cnt(B.RIVER)*5,'train.ride':cnt(B.CROSS)*10,'train.send':cnt(B.CROSS)*10}[k]||0);};
     let L=S.opts.map((x,i)=>[f(x)+r()*(lv===3?2:9),i]).sort((a,b)=>b[0]-a[0]);return{a:'ev',i:L[0][1]};}
   if(S.phase==='steal'){const s=S.opts.filter(o=>S.pl[o].st>0);const c=S.opts.filter(o=>S.pl[o].orn>0);if(lv===1)return{a:'steal',o:pick(r,c.length?c:S.opts),w:'orn'};if(q.orn>=30&&s.length)return{a:'steal',o:s.sort((x,y)=>S.pl[y].st-S.pl[x].st)[0],w:'star'};return c.length?{a:'steal',o:c.sort((x,y)=>S.pl[y].orn-S.pl[x].orn)[0],w:'orn'}:{a:'steal',o:S.opts[0],w:'orn'};}
 }

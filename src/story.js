@@ -1,0 +1,103 @@
+// Party Park: says in plain words what just happened, why, and what it did to each player
+import {B,NODES,START} from './board.js';import {ITEM,dist,holeAt,ring} from './engine.js';
+const at=x=>x&&typeof x==='object'?x[B.id]??x._:x;
+// {p} the player it is about, {o} the other one, {b} whoever set it. {p's} is "your" or "Sizzle Puff's"
+const T={
+ trapHit:e=>e.k==='coaltrap'?['Banana Peel!','{p} stepped on a Banana Peel that {b} left there. {b} got the tickets.']:['Bubble Gum Trap!','{p} got stuck in Bubble Gum that {b} left there. No more moving this turn.'],
+ link:e=>e.up?[{manor:'Secret passage!',_:'Beamed up!'},{manor:'{p} took a secret passage to the floor above.',_:'{p} rode a light beam up to a higher ring.'}]:[{manor:'Trapdoor!',_:'Down the tube!'},{manor:'{p} fell through a trapdoor to the floor below.',_:'{p} slid down a tube to a lower ring.'}],
+ train:e=>['Runaway coaster!',(e.p?(e.stay?'{p} sent the coaster flying down the track.':'{p} rode the coaster to the other station.'):'The coaster came through. It runs every 2 turns and gets faster every time.')+' Anyone near the track gets knocked back to the start.'],
+ sleigh:()=>['Balloon ride!','{p} floated off in a balloon.'],
+ swap:()=>[{manor:'The Haunted Mirror!',_:'The Crystal Ball!'},'{p} traded places with {o}.'],
+ caramel:e=>[{space:'Alien slime!',manor:'Cobwebs!',dino:'Tar pit!',_:'Stuck in syrup!'},(e.by?'{b} threw it at {p}.':'{p} got stuck in it.')+' It means smaller rolls for 3 turns: up to 3, then 5, then 7.'],
+ freeze:()=>['Stuck in a bubble!','{p2} got trapped in a bubble. It means smaller rolls for 3 turns: up to 3, then 5, then 7.'],
+ cannon:e=>e.k?['Tractor beam!','{p} rode the tractor beam up.']:[{kitchen:'The Toaster!',cove:"The Ship's Cannon!",_:'Human Cannonball!'},'{p} got launched ahead.'],
+ spin:()=>[{manor:'Ghost parade!',kitchen:'The Blender!',dino:'Dust devil!',_:'Tilt and Twirl!'},'{p} spun it, and everybody moved to the next player\'s space.'],
+ slide:e=>e.k==='top'?['Down the treasure slide!','{p} bought the big treasure and slid back to the start.']:['Water slide!','{p} took the slide.'+(e.g?' It knocked tickets out of whoever was at the bottom.':'')],
+ bliz:()=>['Storm at sea!','{p} called up a storm that blew everyone else back.'],
+ yeti:e=>e.o===e.p?['The Kraken!','{p} was in the lead, so the Kraken took a cut.']:['The Kraken!','The Kraken stole from {o} and gave it to {p}.'],
+ aurora:()=>['Pirate feast!','{p} found the feast. Last place always gets a share too.'],
+ river:()=>['The sink!','{p} pulled the plug and rode the water out, along with everyone in the sink.'],
+ flip:()=>['Everything flipped!','{p} pulled the lever. Every secret passage is now a trapdoor, and every trapdoor is a passage.'],
+ dig:e=>['Buried treasure!',{chest:'{p} dug up a chest.',item:'{p} dug up an item.',crab:'{p} dug up an angry crab.',star:'{p} dug up a star!'}[e.k]],
+ geyser:()=>[{midway:'Ferris wheel!',_:'Geyser!'},{midway:'{p} rode the wheel over the top.',_:'{p} rode the geyser across.'}],
+ house:e=>e.win?['The star was in there!','{p} opened the right cookie jar. The star is hidden in a new jar now.']:['Empty jar!','No star in that one, and the lid snapped shut on {p}. One less jar to check.'],
+ wave:e=>e.ok?["Surf's up!",'At high tide the beach is surf. {p} caught a good wave.']:['Shark!','At high tide the beach is surf. {p} met a shark.'],
+ worm:e=>['Wormhole!',['The wormhole threw {p} back to the start.','The wormhole dropped {p} at another spot up the tower.','The wormhole dropped {p} at another spot up the tower.'][e.k]],
+ rkt:e=>e.up?['Blast off!','{p} fired a rocket and rode it up a ring.']:['Rocket strike!','{p} fired a rocket at {o}, knocked {o2} down 2 rings and took the tickets.'],
+ zap:e=>e.ok?['Laser grid!','{p} dove through clean and grabbed the prize.']:['Laser grid!','{p} dove through and got zapped.'],
+ hook:()=>['Tractor beam!','{p} beamed {o} down to the same space.'],
+ jack:()=>['Launched!','{p} hit a bad space and got thrown back to the start.'],
+ snap:()=>['Caught!','{p} got caught. {p} will miss the next turn.'],
+ skip:()=>['Turn skipped','{p} is sitting this turn out.'],
+ miss:e=>['Missed the jump!','{p} jumped off with nothing underneath.'+(e.d?'':' With no tickets to pay, {p} will miss a turn.')],
+ fall:e=>['Back down!',e.no?'{p} passed on the star and fell back to the start.':'{p} reached the star without enough tickets and fell back to the start.'],
+ shake:()=>['Star bought!','{b0} bought the star. Everyone goes back to the start and every space gets mixed up.'],
+ starmove:()=>['Star bought!','{b0} bought the star. It has moved to a new space.'],
+ thief:e=>['Stolen!',e.w==='star'?'{p} paid 30 tickets and stole a star from {o}.':'{p} sent the raccoon to rob {o}.'],
+ k:e=>['The ringmaster!',{lose:'{p} landed on his space and lost 10 tickets.',half:'{p} landed on his space and lost half of everything.',share:'{p} landed on his space and had to share with everyone.',start:'{p} landed on his space and got sent back to the start.',star:'{p} landed on his space and lost a star.',items:'{p} landed on his space and lost every item.',all:'{p} landed on his space, so everyone had to pay 5 tickets.',nice:'{p} landed on his space, but he was in a good mood and paid 10 tickets.'}[e.o]],
+ // the six dangers
+ haunt:e=>({new:['A ghost is loose!','The ghost picked {p}. It steals 8 tickets every turn. Walk past another player to pass it on.'],take:['Haunted!',e.d?'The ghost following {p} stole tickets. Walk past another player to pass it on.':'{p} had no tickets left, so the ghost dragged {p2} back.'],pass:['Passed it on!','{p} walked past {o}, so the ghost follows {o} now. It steals 8 tickets every turn.']}[e.k]),
+ guard:e=>({won:['The Kraken is beaten!','{p} fought the Kraken and won. The star is half price for {p2}, and the Kraken stays away for 3 turns.'],lost:['The Kraken wins!','{p} fought the Kraken for the star and got thrown off.'],back:['The Kraken is back!','It is guarding the star again. Pay it 10 tickets, or fight it.']}[e.k]),
+ hunt:e=>({new:['The T. rex is hunting!','It picked {p}. It gets 3 chases. A bite costs 15 tickets and 12 spaces.'],safe:['Outran it!','{p} got away from the T. rex three times and earned a reward.']}[e.k]),
+ rex:e=>e.any?['Chomp!',e.by?'{b} set the T. rex on {o}, and it bit.':'The T. rex is hunting {o}. It bites whoever it reaches first.']:['Missed!','The T. rex is chasing {o} but could not get there this time.'],
+ hole:e=>e.one?['Into the black hole!','{p} landed in the black hole. It spat {p2} out higher up.']:['The black hole!','It swallowed the bottom rings and grows every turn until the game ends. Anyone inside gets thrown out higher up.'],
+ // things that happen to the whole board
+ belt:()=>['The conveyor belt moved','Everyone standing on the belt gets carried back every turn. Fall off the end and you lose 10 tickets.'],
+ erupt:e=>['The volcano erupted!','Lava covered '+(e.thaw?'one side of the valley':'the other side of the valley')+'. Anyone standing there got thrown out. It happens every 3 turns.'],
+ season:e=>e.thaw?['High tide!','The beaches are under water now. Anyone on the sand got washed up to high ground. Beach spaces are surf until the tide goes out.']:['Low tide!','The water went out and left treasure chests on the beach. Anyone already on the sand got 8 tickets.'],
+ lights:e=>e.on?['The lights are back!','You can see the spaces again.']:['Lights out!','You cannot see what the spaces are until next turn, and the ghosts moved them around.'+(e.sw?' Two players got swapped in the dark.':'')],
+ parade:()=>['The parade!','It swept everyone ahead 8 spaces and threw tickets.'],
+ herd:()=>['Stampede!','The dinosaurs carried everyone ahead.'],
+ bump:()=>['Bumper cars!','Everyone got bumped. Some went ahead, some went back.'],
+ sneeze:()=>['The giant sneezed!','It blew everyone back except {o}, who was in last place and got blown ahead.'],
+ jackpot:()=>['Jackpot draw!','Everyone put in 10 tickets, and {w} won the whole pot.'],
+ balloons:()=>['Balloon drop!','Everyone caught tickets. {o} got extra for being in last place. New prize spaces landed on the board.'],
+ popcorn:()=>['Popcorn!','Everyone caught tickets. {o} got extra for being in last place. New prize spaces landed on the board.'],
+ eggs:()=>['Egg drop!','Everyone caught tickets. {o} got extra for being in last place. New prize spaces landed on the board.'],
+ fleet:()=>['Treasure ship!','Everyone caught tickets. {o} got extra for being in last place. Treasure chests washed up on the board.'],
+ shower:()=>['Star shower!','Everyone caught tickets. {o} got extra for being in last place. Crystals landed on the board.'],
+ kraken:()=>['The Kraken grabbed the leader!','{o} was in first place. The Kraken shook out 20 tickets for everyone else and threw {o2} somewhere new.'],
+ giant:()=>['The giant got hungry!','He grabbed {o}, who was in first place, shook out 20 tickets for everyone else and threw {o2} somewhere new. Landing on a minus space feeds him and slows him down.'],
+ whirl:()=>['Whirlpool!','It spun everybody into somebody else\'s spot.'],
+ ghosts:()=>['Ghost ball!','The ghosts danced everybody into somebody else\'s spot.'],
+ quake:()=>['Earthquake!','It shook everybody into somebody else\'s spot.'],
+ broad:()=>['Pirate attack!','Cannonballs hit every marked space. They left treasure chests behind.'],
+ pan:()=>['The pan flipped!','Everyone standing on the marked spaces got tossed.'],
+ trapfl:()=>['The floor gave way!','Everyone on the marked floor fell to the one below.'],
+ floors:()=>['The mansion moved!','Every floor went up one, and the top floor went to the bottom.'],
+ purse:()=>['Ghost thieves!','The ghosts swapped the tickets of the richest player, {o}, and the poorest, {w}.'],
+ jars:()=>['Fresh cookie jars!','Every jar is full again and the star is in a new one. The next star found pays 1 extra.'],
+ dactyl:()=>['Pterodactyl!','It carried {o}, who was in last place, to just before the star.'],
+ meteor:()=>['Meteor shower!','Meteors hit the marked rings and knocked everyone there down 2 rings. They left crystals behind.'],
+ zerog:()=>['Zero gravity!','Everyone floated up. Anyone with nowhere to go got tickets.'],
+ warp:()=>['Warp speed!','Everybody rolls two dice for the next 3 turns.'],
+ ufo:e=>e.o?['Alien abduction!','The aliens swapped {o}, who was highest, with {w}, who was lowest.']:['Alien visit!','Everyone was in the same place, so the aliens left tickets.'],
+ surge:()=>['Star surge!','For the next 3 turns the star counts as 2 stars. The price stays the same.'],
+ spinr:()=>['Spinning rings!','Every ring turned. The spaces got mixed up and everyone moved along.'],
+};
+// spaces between two spots: ahead is plus, back is minus
+const gap=(a,b)=>{const f=dist(a,b,true),k=dist(b,a,true);return f>=99&&k>=99?0:f<=k?f:-k;};
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+// what the card shows. me is the player on this screen, nm gives a name
+export function tell(e,me,nm){const x=e.x||{},you=p=>p===me,name=p=>p==null?'Someone':you(p)?'you':nm(p),them=p=>you(p)?'you':'them';if(e.k==='rex')x.any=e.rows.length;
+  let[t,w]=(T[e.k]||(()=>['Something happened','']))(x);t=at(t);w=at(w)||'';const pp=e.k==='freeze'?x.o:x.p;
+  w=w.replace(/\{(p2|o2|b0|p|o|b|w)\}/g,(_,k)=>k==='p2'?(e.k==='freeze'?name(pp):them(pp)):k==='o2'?them(x.o):name({p:pp,o:x.o,b:x.by,b0:e.by,w:x.w}[k]));
+  // "you" reads better with its own verbs
+  w=w.replace(/\byou is\b/gi,'you are').replace(/\byou was\b/gi,'you were').replace(/\byou, who was\b/gi,'you, since you were').replace(/\byou, who were\b/gi,'you, since you were');
+  w=w.replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/T\. Rex/g,'T. rex');
+  const rows=e.rows.map(([p,o0,o1,s0,s1,a,b,g,l,k])=>{const n=[];if(a!==b){const d=gap(a,b);const f=B.id==='space'?ring:B.id==='manor'?B.floor:null,u=f&&a!==START?f(b)-f(a):0,w=B.id==='space'?'ring':'floor';n.push(b===START?(['parade','herd','pan','cannon'].includes(e.k)&&d>0?'Ahead to the start':'Back to the start'):e.k==='dactyl'||e.k==='sleigh'&&x.d<0?'Now right by the star':e.k==='train'&&p===x.p?'Now at the other station':e.k==='sleigh'?'Moved to a new spot':u?(u>0?'Up ':'Down ')+Math.abs(u)+' '+w+(Math.abs(u)>1?'s':''):!d?'Moved to a new spot':d>0?'Ahead '+d+(d>1?' spaces':' space'):'Back '+-d+(d<-1?' spaces':' space'));}
+    for(const i of g)n.push('Got '+ITEM[i].n);for(const i of l)n.push('Lost '+ITEM[i].n);if(k)n.push('Slow for 3 turns');return{p,you:you(p),notes:n,orn:o0!==o1?[o0,o1]:null,st:s1-s0,from:a,to:b,dir:a===b?0:Math.sign(b===START?-1:gap(a,b))};});
+  rows.sort((a,b)=>b.you-a.you);return{title:t,why:cap(w),rows:e.k==='shake'?rows.filter(r=>r.you||r.orn||r.st):rows};}
+// ---- tap any space to see what it does
+const TIP={g:['Plus space','Get 3 tickets, and sometimes a surprise prize.'],r:['Minus space',{kitchen:'Lose 3 tickets. It also feeds the giant, so he gets hungry slower.',_:'Lose 3 tickets.'}],k:['The Ringmaster','He does something to you, usually bad. You can pay him 8 tickets to leave you alone.'],up:[{manor:'Secret passage',_:'Light beam'},{manor:'Land here to go up a floor. Walking past, it costs 5 tickets.',_:'Land here to go up a ring. Walking past, it costs 5 tickets.'}],dn:[{manor:'Trapdoor',_:'Tube'},'Pay 5 tickets to hold on, or drop down.'],gift:['Prize','A free item or 5 to 12 tickets.'],thief:['Raccoon','Steal tickets from anyone, or pay 30 to steal a star.'],mini:['Minigame','Starts a minigame right away.'],wheel:['Prize wheel','Spin for tickets, an item or even a star.'],shop:['Gift shop','Buy an item as you walk by.'],train:['Coaster station','Ride the coaster to the other station, or send it at whoever is near the track.'],sleigh:['Balloon ride','Float somewhere random, or pay 10 tickets to land near the star.'],globe:[{manor:'Haunted Mirror',_:'Crystal Ball'},'Trade places with any player.'],spin:[{manor:'Ghost Parade',kitchen:'Blender',dino:'Dust Devil',_:'Tilt and Twirl'},'Move everybody one player around.'],cannon:[{kitchen:'Toaster',cove:"Ship's Cannon",_:'Human Cannonball'},'Launch yourself 5, 10 or 15 spaces ahead.'],gey:[{midway:'Ferris wheel',_:'Geyser'},'Ride it across the board.'],
+ caramel:[{dino:'Tar pit',_:'Syrup'},'Smaller rolls for 3 turns. Pay to get out, or pay more to put someone else in it.'],wrap:['Cobwebs','Smaller rolls for 3 turns. Pay to get out, or pay more to put someone else in it.'],poi:['Alien slime','Smaller rolls for 3 turns. Pay to get out, or pay more to put someone else in it.'],slide:['Water slide','Slide to the other end and knock tickets out of anyone there.'],bliz:['Storm','Blow everyone else back 9 spaces, or slow down the leader.'],yeti:['The Kraken','Rob the leader, or pay 5 tickets to move the star.'],aurora:['Pirate feast','Pick tickets, an item, or a half price star.'],river:['The sink','Ride the water out with everyone in it, or take 6 tickets.'],house:['Cookie jar','Pay 12 tickets to look inside. One jar has the star.'],lever:['Rusty lever','Flip every passage and trapdoor, or take 5 tickets.'],dig:['Buried treasure','Pay 4 tickets to dig deep: a chest, an item, a crab or a star.'],meat:['Meat','Send the T. rex after another player.'],chest:['Treasure chest','An item or 8 to 15 tickets.'],gem:['Crystal','Worth 10 tickets.'],wave:['Surf','Catch a wave 9 spaces ahead, or meet a shark that sends you back 8.'],worm:['Wormhole','Could throw you up 1 or 2 rings, or all the way back to the start.'],rkt:['Rocket','Ride it up a ring, or fire it at another player.'],bulb:['Laser grid','Dive through for 12 tickets. It works 6 times out of 10.'],cane:['Tractor beam','Pull another player down to you, or ride it up.'],snap:['Trap','You miss your next turn.'],jack:['Launcher','Throws you back to the start.'],void:['Black hole','Costs 5 tickets and throws you out higher up.'],dark:['Lights out','You cannot see what this space is until the lights come back.'],hot:['Lava','This side of the valley is covered in lava right now.'],king:['The star','Costs 10 tickets.'],tree:['Prize pile','Take everything in the pot.']};
+export const tip=t=>{const q=TIP[t];return q?q.map(at):null;};
+export const ITIPS={slow:mx=>`Slowed down: rolls 1 to ${mx}`,wd:n=>`Two dice for ${n} more ${n>1?'turns':'turn'}`};
+// the danger on this board, for the corner of the screen
+export function danger(S,nm){switch(B.id){
+  case 'midway':return S.tr===1?['Coaster next turn!',2]:['Coaster in '+S.tr+' turns',1];
+  case 'cove':return S.kg?['Kraken gone for '+S.kg+(S.kg>1?' turns':' turn'),0]:['Kraken on the star',1];
+  case 'manor':return S.gh?['Ghost on '+nm(S.gh.p),2]:null;
+  case 'kitchen':return S.hu>=2?['Giant grabs the leader next turn!',2]:['Giant hunger '+(S.hu||0)+' of 3',1];
+  case 'dino':return S.hunt?['T. rex hunting '+nm(S.hunt.p),2]:null;
+  case 'space':{const n=holeAt(S)-S.round;return n>0?['Black hole in '+n+(n>1?' turns':' turn'),n<3?1:0]:['Black hole is growing!',2];}}return null;}

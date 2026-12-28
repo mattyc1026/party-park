@@ -11,6 +11,7 @@ const stars=(c,t,v=0)=>{const g=c.g;for(let i=0;i<46;i++){const x=((i*211.7-t*v*
 // smooths what the other phones report
 const ease=(o,k,v,dt)=>o[k]=!(o[k]==o[k]&&o[k]!=null)?v:o[k]+(v-o[k])*(1-Math.exp(-dt*11));
 export const K={};
+export const U={pick,shuf,away,wander,edge,wrap,alive,stage,sky,stars,ease,get ringS(){return ringS;}};
 
 // ---------- flying through the masts, and flipping gravity
 const runner=(c,F)=>{const V=F?330:400,X=300,D=t=>V*t*(1+t*.011),G=[],last=D(c.dur+2)+1200;let x=1000,sd=0,run=0;

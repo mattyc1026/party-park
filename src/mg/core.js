@@ -1,5 +1,5 @@
 // Runs one minigame: clock, input, live sync, computer players.
-import {drawChar,drawItem,drawBig,COLOR,TEAM} from '../gfx.js';
+import {hasWalk,drawWalk,drawChar,drawItem,drawBig,COLOR,TEAM} from '../gfx.js';
 import {sfx} from '../audio.js';
 export const rngOf=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 export const cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,PI2=Math.PI*2;
@@ -52,6 +52,8 @@ export class Run{
   // drawing helpers in the 1000 x 1000 play space
   item(n,x,y,s,r,a,sx){drawItem(this.g,n,x,y,s,r,a,sx);}
   big(n,x,y,w,f){drawBig(this.g,n,x,y,w,f);}
+  // someone on the move, in their own style. t is how far along they are
+  go(id,t,x,y,h,f,r=0,a=1){if(!hasWalk(id))return this.chr(id,Math.sin(t*2)>0?'hop':'idle',x,y,h,f,r,a);const i=Math.floor(t*.95)%6;drawWalk(this.g,id,i,x,y-(id==='frog'?[0,18,36,34,16,0][i]*h/130:0),h,f,r,a);}
   chr(id,pose,x,y,h,f,r,a){drawChar(this.g,id,pose,x,y,h,f,r,a);}
   txt(s,x,y,z=48,c='#fff',al='center',o='rgba(20,12,50,.85)'){const g=this.g;g.font=`${z}px Lilita One,sans-serif`;g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';if(o){g.lineWidth=z*.2;g.strokeStyle=o;g.strokeText(s,x,y);}g.fillStyle=c;g.fillText(s,x,y);}
   rr(x,y,w,h,r,f,s,lw=6){const g=this.g;g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill();}if(s){g.strokeStyle=s;g.lineWidth=lw;g.stroke();}}
@@ -82,7 +84,7 @@ export class Arena{
   near(e,f){let b=null,d=1e9;for(const q of this.all)if(q!==e&&q.live&&(!f||f(q))){const k=hyp(q.x-e.x,q.y-e.y);if(k<d){d=k;b=q;}}return[b,d];}
   draw(g,t){const c=this.c,o=this.o;for(const e of this.all.slice().sort((a,b)=>a.y-b.y)){if(!e.live&&t-(e.dt||0)>.7)continue;const p=c.pl[e.id];const q=e.live?0:(t-e.dt)/.7;
       c.shade(e.x,e.y,o.r*1.1*(1-q));if(c.type==='team'||e.id===c.me){g.strokeStyle=p.color;g.lineWidth=7;g.beginPath();g.ellipse(e.x,e.y,o.r*1.25,o.r*.56,0,0,PI2);g.stroke();}
-      const b=e.w?Math.abs(Math.sin(e.w))*16:0;const h=(o.hOf?o.hOf(e):o.h);const pose=!e.live?'lose':e.st>0?'lose':e.w&&Math.sin(e.w*2)>0?'hop':'idle';c.chr(p.ch,pose,e.x,e.y+8-b+(o.fall?q*60:-q*120),h*(1-q*.6),e.f,q*(o.fall?0:4)+(e.w?Math.sin(e.w)*.05:0),1-q*.8);o.deco?.(e,g,t);
+      const b=e.w?Math.abs(Math.sin(e.w))*16:0;const h=(o.hOf?o.hOf(e):o.h);if(e.live&&!(e.st>0)&&e.w&&hasWalk(p.ch))c.go(p.ch,e.w,e.x,e.y+8,h,e.f);else{const pose=!e.live?'lose':e.st>0?'lose':e.w&&Math.sin(e.w*2)>0?'hop':'idle';c.chr(p.ch,pose,e.x,e.y+8-b+(o.fall?q*60:-q*120),h*(1-q*.6),e.f,q*(o.fall?0:4)+(e.w?Math.sin(e.w)*.05:0),1-q*.8);}o.deco?.(e,g,t);
       if(e.id===c.me&&e.live){g.fillStyle='#fff04a';g.beginPath();const y=e.y-h-6+Math.sin(t*6)*6;g.moveTo(e.x-15,y-20);g.lineTo(e.x+15,y-20);g.lineTo(e.x,y);g.fill();}}}
   joy(g){const c=this.c;if(!c.held||!c.joy)return;g.globalAlpha=.4;c.circ(c.sx,c.sy,88,null,'#fff',9);c.circ(c.sx+c.joy[0]*88,c.sy+c.joy[1]*88,40,'#fff');g.globalAlpha=1;}
   input(){const c=this.c;return{dn:()=>{c.joy=[0,0];},mv:(x,y)=>{let dx=(x-c.sx)/80,dy=(y-c.sy)/80;const l=hyp(dx,dy);if(l>1){dx/=l;dy/=l;}c.joy=[dx,dy];if(l>1.6){c.sx+=(x-c.sx)*(1-1.6/l);c.sy+=(y-c.sy)*(1-1.6/l);}},up:()=>{c.joy=null;}};}

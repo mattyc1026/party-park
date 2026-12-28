@@ -33,3 +33,11 @@ export function domChar(id,pose,h){const d=el('sp');setChar(d,id,pose,h);return 
 export function setChar(d,id,pose,h){const k=h/CH;d.style.cssText+=`;width:${CW*k}px;height:${h}px;background:url(${art(sheet())}) ${-col(id,pose)*CW*k}px ${-row(id)*h}px/${CW*4*k}px ${ROWS*h}px no-repeat`;}
 export function domItem(n,s){const d=el('sp');const i=ITEMS.indexOf(n);d.style.cssText=`width:${s}px;height:${s}px;background:url(${art(goods())}) ${-(i%8)*s}px ${-(i/8|0)*s}px/${8*s}px ${Math.ceil(SLOTS()/8)*s}px no-repeat`;return d;}
 export function domBig(n,w){const d=el('sp');const i=BIG.indexOf(n),h=w*BH/BW;d.style.cssText=`width:${w}px;height:${h}px;background:url(${art('big.webp')}) ${-i*w}px 0/${BIG.length*w}px ${h}px no-repeat`;return d;}
+
+// travelling frames of the Party Park characters: 0 to 5 are one stride, 6 is a second party pose, 7 a second way of standing.
+// They are drawn at 3.4 units a frame instead of 2.95, so they are shown that much bigger to match.
+const WK=3.4/2.95,WF=.0705,CF=.045;
+export const loadWalk=ch=>TH.park?load('w_'+ch,art('w_'+ch+'.webp')):0;
+export const hasWalk=ch=>{const m=IM['w_'+ch];return TH.park&&!!m?.complete&&!!m.naturalWidth;};
+export function setWalk(d,ch,f,h){const H=h*WK,W=H*.96,w=h*CW/CH;d.style.cssText+=`;width:${W}px;height:${H}px;margin-left:${(w-W)/2}px;margin-bottom:${h*CF-H*WF}px;background:url(${art('w_'+ch+'.webp')}) ${-(f%4)*W}px ${-(f>>2)*H}px/${W*4}px ${H*2}px no-repeat`;}
+export function drawWalk(g,ch,f,x,y,h,flip,rot=0,al=1){const m=IM['w_'+ch],cw=m.naturalWidth/4,k=m.naturalHeight/2,H=h*WK,W=H*.96;g.save();g.globalAlpha*=al;g.translate(x,y);if(rot)g.rotate(rot);if(flip)g.scale(-1,1);g.drawImage(m,(f%4)*cw,(f>>2)*k,cw,k,-W/2,-H*(1-WF),W,H);g.restore();}
