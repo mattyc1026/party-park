@@ -31,7 +31,7 @@ let wl;const wake=async()=>{try{if(!document.hidden&&G)wl=await navigator.wakeLo
 
 let G=null; // current room
 const home=$('home');
-function screenHome(){G?.leave();G=null;document.body.className='';$('hud').hidden=$('board').hidden=$('mg').hidden=pb.hidden=true;$('pz').hidden=true;$('over').innerHTML=$('prompt').innerHTML='';home.hidden=false;home.innerHTML='';music(false);showMu(false);theme(mine());
+function screenHome(){G?.leave();G=null;document.body.className='';$('hud').hidden=$('board').hidden=$('mg').hidden=pb.hidden=true;$('pz').hidden=true;$('over').innerHTML=$('prompt').innerHTML='';home.hidden=false;home.innerHTML='';music(false,'-');showMu(false);theme(mine());
   home.append(H('<img class="logo" src="'+art('logo.webp')+'" alt="'+TH.name+'">'));const b=H('','btns');b.append(btn('Create Game','',()=>form('create')),btn('Join Game','g',()=>form('join')),btn('TV Screen','b',()=>form('tv')),btn('Settings','q',screenSet));home.append(b);
   const r=ss.get('cp_room');if(r){const x=btn('Rejoin '+r,'y',()=>enter(r,ss.get('cp_tv')==='1'));b.prepend(x);}}
 // both games, side by side
@@ -89,7 +89,7 @@ class Room{
   isBoss(){return !!this.me&&this.boss()===this.me;}
   // starts games: the host, or the next player in line while the host is away
   leader(){const h=this.boss();if(h&&this.on[h])return h;const a=Object.keys(this.ps).filter(p=>!this.ps[p].cpu).sort((a,b)=>this.ps[a].j-this.ps[b].j);return a.find(p=>this.on[p])||a[0];}
-  audio(){const r=this,dv=!!(r.tv||(!r.hasTv&&r.leader()===r.me));showMu(dv&&!!r.S);music(dv&&!!r.S&&!r.run&&!r.paused);}
+  audio(){const r=this,dv=!!(r.tv||(!r.hasTv&&r.leader()===r.me));showMu(dv&&!!r.S);music(dv&&!!r.S&&!r.run&&!r.paused,TH.park&&r.S?r.S.b.replace(/L$/,''):null);}
   // lobby
   lobby(){const r=this;if(r.S||r.gone||!r.gotP)return;$('hud').hidden=$('board').hidden=$('mg').hidden=true;home.hidden=false;const L=r.leader()===r.me&&r.me,ps=Object.keys(r.ps).sort((a,b)=>r.ps[a].j-r.ps[b].j);const w=H('','lob');
     w.append(H(`<span>${r.tv?'Join on your phone at <b style="font:inherit;letter-spacing:0;margin:0;font-size:22px">'+(location.host+location.pathname).replace(/\/(index\.html)?$/,'')+'</b>':'Room code'}</span><b>${r.c}</b>`,'code'));

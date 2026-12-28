@@ -2,7 +2,7 @@ import {P,onTheme} from './theme.js';
 // tiny synth: bells, pops and public domain carols. Game sounds and music each have their own mute
 let ac,out,mus,muted=false,nomus=false;try{muted=localStorage.getItem('cp_mute')==='1';const m=localStorage.getItem('cp_nomusic');nomus=m==null?muted:m==='1';}catch{}
 export const isMuted=()=>muted;export const noMusic=()=>nomus;
-export function setMusic(v){nomus=!v;try{localStorage.setItem('cp_nomusic',v?'0':'1');}catch{}if(mus)mus.gain.value=v?.128:0;media();}
+export function setMusic(v){nomus=!v;try{localStorage.setItem('cp_nomusic',v?'0':'1');}catch{}if(mus)mus.gain.value=v?.128:0;media();if(on&&bd)fetchSong(bd);sync();}
 export function setMute(v){muted=v;try{localStorage.setItem('cp_mute',v?'1':'0');}catch{}if(out)out.gain.value=v?0:.8;media();}
 // iPhones mute a page's synth sounds when the phone is on silent unless the page says it is playing media.
 // Older ones only listen to a media element, so those get a silent loop. With everything muted, other apps keep the speaker
@@ -80,8 +80,21 @@ const PARKS=[[BG,.27,3],
 let on=false,tm=0,ni=0,nt=0,cur=null,bag=[],was=null,bt=0;
 // shuffled, and nothing comes round again until every song has played
 function nextSong(){const L=P(SONGS,PARKS);if(!bag.length){bag=L.map((_,i)=>i).sort(()=>Math.random()-.5);if(bag[bag.length-1]===was)bag.reverse();}was=bag.pop();cur=[parse(L[was][0]),L[was][1],L[was][2]];ni=0;bt=-(L[was][3]||0);}
-onTheme(()=>{bag=[];was=cur=null;nt=0;});
+onTheme(()=>{hushSong();bd=null;bag=[];was=cur=null;nt=0;});
 // a fairground organ with a little drum kit: melody on two pipes, then boom chick chick
 function fair(n,l,b,m){tone(N(n),nt,l*b*.95+.08,'square',.1,null,mus);tone(N(n),nt,l*b*1.2+.1,'triangle',.42,null,mus);tone(N(n+12),nt,Math.min(.3,l*b),'sine',.14,null,mus);
   for(let q=Math.ceil(bt-1e-6);q<bt+l-1e-6;q++){const t=nt+(q-bt)*b,k=(q%m+m)%m;if(k===0){tone(N(n%12+36+(n%12>7?0:12)),t,b*.9,'triangle',.5,null,mus);tone(110,t,.12,'sine',.55,45,mus);}else{tone(N(n%12+60),t,.09,'square',.05,null,mus);noise(t,.05,.16,6500,1.2,mus);}}bt+=l;}
-export function music(v){if(v===on)return;on=v;clearInterval(tm);if(!v)return;if(!cur||ni>cur[0].length*.3)nextSong();nt=0;tm=setInterval(()=>{if(!on||nomus||!ac||ac.state!=='running'||document.hidden)return;if(nt<ac.currentTime)nt=ac.currentTime+.05;while(nt<ac.currentTime+.4){const[s,b,m]=cur;const[n,l]=s[ni];if(m){fair(n,l,b,m);nt+=l*b;if(++ni>=s.length){nextSong();nt+=.9;}continue;}tone(N(n),nt,l*b*1.5+.15,'triangle',.5,null,mus);tone(N(n+12),nt,.18,'sine',.16,null,mus);if(l>=1)tone(N((n%12)+36+((n%12)>7?0:12)),nt,l*b,'sine',.42,null,mus);nt+=l*b;if(++ni>=s.length){nextSong();nt+=.9;}}},120);}
+// Each park board has its own theme, written for it (tools/music). One long recording that loops without a seam: the file
+// carries a little extra on both ends, so the loop points only have to be the right distance apart
+const LONG={midway:200*60/140,cove:456*60/352,manor:176*60/118,kitchen:208*60/164,dino:176*60/116,space:176*60/122},EDGE=.3;
+let bd=null,buf=null,got='',src=null,sg=null,pos=0,t0=0,bad=0,busy='';
+async function fetchSong(id){if(nomus||busy===id||got===id)return;busy=id;try{const r=await fetch(`p/music_${id}.mp3?v=1`);if(!r.ok)throw 0;const a=await r.arrayBuffer();let b;try{b=await new OfflineAudioContext(2,1,32000).decodeAudioData(a.slice(0));}catch{b=await ac.decodeAudioData(a);}
+  if(bd===id){buf=b;got=id;pos=0;bad=0;}}catch{bad++;}finally{if(busy===id)busy='';}if(bd===id)sync();}
+function hushSong(){if(!src)return;const o=src,g=sg;src=sg=null;try{pos=(pos+Math.max(0,o.context.currentTime-t0))%LONG[got];const t=o.context.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.18);o.stop(t+.2);}catch{}}
+function sync(){const want=on&&bd&&got===bd&&buf&&!nomus&&!document.hidden&&ac?.state==='running';if(src&&(!want||src.context!==ac))hushSong();if(!want||src)return;
+  src=ac.createBufferSource();sg=ac.createGain();src.buffer=buf;src.loop=true;src.loopStart=EDGE/2;src.loopEnd=EDGE/2+LONG[bd];sg.gain.setValueAtTime(0,ac.currentTime);sg.gain.linearRampToValueAtTime(2.1,ac.currentTime+(pos?.5:.03));src.connect(sg).connect(mus);t0=ac.currentTime;src.start(t0,EDGE+pos>src.loopEnd?EDGE+pos-LONG[bd]:EDGE+pos);}
+document.addEventListener('visibilitychange',sync);
+export function music(v,board=null){if(board!==bd&&(v||board==='-')){hushSong();bd=LONG[board]?board:null;buf=null;got='';pos=0;bad=0;}
+  if(v===on){if(v&&bd)fetchSong(bd);return;}on=v;clearInterval(tm);if(!v){hushSong();return;}if(bd)fetchSong(bd);let tick=0;if(!cur||ni>cur[0].length*.3)nextSong();nt=0;tm=setInterval(()=>{
+    if(bd){if(got===bd){sync();return;}if(++tick%100===0)fetchSong(bd);if(bad<2)return;}   // no luck getting it: the little organ plays until it comes
+    if(!on||nomus||!ac||ac.state!=='running'||document.hidden)return;if(nt<ac.currentTime)nt=ac.currentTime+.05;while(nt<ac.currentTime+.4){const[s,b,m]=cur;const[n,l]=s[ni];if(m){fair(n,l,b,m);nt+=l*b;if(++ni>=s.length){nextSong();nt+=.9;}continue;}tone(N(n),nt,l*b*1.5+.15,'triangle',.5,null,mus);tone(N(n+12),nt,.18,'sine',.16,null,mus);if(l>=1)tone(N((n%12)+36+((n%12)>7?0:12)),nt,l*b,'sine',.42,null,mus);nt+=l*b;if(++ni>=s.length){nextSong();nt+=.9;}}},120);}
