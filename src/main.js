@@ -60,7 +60,7 @@ class Room{
     o('meta',v=>{r.mt=v;r.lobby();if(r.paused)r.pauseUi();});o('set',v=>{r.set=v||{t:10};if(!r.S)theme(r.set.th||'xmas');r.wear();r.lobby();});o('pz',v=>r.onPause(v));o('host',v=>{r.h=v;r.hs=Date.now();r.claim();});o('rd',v=>{r.rd=v||{};r.gate();});o('go',v=>r.onGo(v));o('ck',v=>{r.ck=v;if(v&&v.q===r.curQ&&v.c?.['k'+r.V.ci])r.V.closeCard?.();if(v&&v.q===r.seq&&r.isHost())r.sched();});o('g',v=>r.onG(v));o('sk',v=>{if(v&&v===r.seq&&r.S?.phase==='over'&&r.playing)r.skip();});
     r.iv=setInterval(()=>r.beat(),2500);r.vis=()=>{if(document.hidden)r.absent();else{r.pg=0;r.present();r.ping();wake();r.audio();}};document.addEventListener('visibilitychange',r.vis);r.ph=()=>r.absent();addEventListener('pagehide',r.ph);}
   // everyone keeps the same seat when the room switches between the two games
-  wear(){for(const p in this.ps){const q=this.ps[p];q.ch=inTheme(q.ch);if(q.cpu)q.n=cpuName(q.ch);}}
+  wear(){const u=new Set();for(const p of Object.keys(this.ps).sort((a,b)=>this.ps[a].j-this.ps[b].j||(a<b?-1:1))){const q=this.ps[p];q.raw??=q.ch;q.ch=inTheme(q.raw);if(u.has(q.ch))q.ch=CHARS.find(c=>!u.has(c))||q.ch;u.add(q.ch);if(q.cpu)q.n=cpuName(q.ch);}}
   // game clock: stands still while paused
   now(){const z=this.pz;return(z?.on?z.at:net.now())-(z?.tot||0);}
   pause(){const r=this,n=r.tv?'':r.S?.pl[r.me]?.n||'';if(!r.S||r.S.phase==='over')return;net.tx('pz',z=>z?.on?undefined:{on:true,at:net.now(),tot:z?.tot||0,by:n});}

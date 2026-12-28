@@ -1,6 +1,6 @@
 // How each Party Park character gets around: six frames of travel, then a second party pose and a second way of standing
 import {PO} from './chars.js';import {PARK as _} from './park-chars.js';import {buildChar} from './chars.js';import {X} from './park-chars.js';
-import {M,sph,cone,G,at,THREE,PI} from './kit.js';
+import {M,sph,cone,G,at,THREE,PI} from './kit.js';import {rocket} from './park-chars3.js';
 const N=i=>(i+.5)/6;const S=Math.sin,C=Math.cos,T=PI*2;
 const FL=()=>M('#ffb020',{e:1.6,ec:'#ff7a10'}),FW=()=>M('#fff3b0',{e:1.8,ec:'#ffe060'});
 // a normal stride: legs and arms swing against each other
@@ -27,13 +27,23 @@ const W={
  disco:i=>{const h=[[2.6,.3],[2.2,.8],[1.2,1.2],[.3,2.6],[.8,2.2],[1.2,1.2]][i],s=S(N(i)*T);return{p:i===0||i===3?'win':'idle',po:{a:h[0],b:h[1],l:.45*s,k:-.45*s,t:.1*s,f:0},x:{},yaw:.35+.55*C(N(i)*T),lean:.02,roll:.14*s,y:.05*Math.abs(s)};},
  // low and fast on eight wheels
  derby:i=>{const s=S(N(i)*T);return{p:'idle',po:{a:.5,b:.5,l:-.12-.6*s,k:-.12+.6*s,t:.06*s,f:0},x:{ax:[-.9*-s,-.9*s]},yaw:.95,lean:.42,roll:.12*s,y:-.05+.02*Math.abs(s)};},
+ // staggers along, sure that every step is her last
+ possum:i=>{const s=S(N(i)*T),c=C(N(i)*T);return{p:'idle',po:{a:.95+.35*c,b:.4,l:-.55*s,k:.55*s,t:.1*s,f:-.12},x:{ax:[.35*s,0]},yaw:.6,lean:-.08+.13*c,roll:.21*s,y:.02*Math.abs(c)};},
+ // cartwheels
+ guac:i=>({p:'hop',po:{a:2.2,b:2.2,l:0,k:0,t:0,f:0},x:{sp:.55},yaw:.28,lean:0,roll:-i/6*T,y:.17,hip:1.13,s:.84}),
+ // sound asleep on a rocket scooter
+ sloth:i=>{const s=S(N(i)*T);return{p:'idle',po:{a:.32,b:.32,l:-1.15+.06*s,k:-1.15-.06*s,t:0,f:0},x:{sleep:1,ax:[-1.05,-1.05]},yaw:1.0,lean:.02+.03*s,roll:.05*s,y:.03*Math.abs(s),s:.86,ride:i};},
+ // a showman's walk
+ afro:i=>{const f=step(N(i),{leg:.58,arm:.5,a:.4,b:.8,lean:-.04,roll:.09,yaw:.62,bob:.05,t:.06});f.x.spark=1;return f;},
+ // kicks and twirls on those long legs
+ flam:i=>{const K=[[null,[[.12,1.0,.42],[.1,1.02,.88]]],[[[-.12,.6,.1],[-.13,.18,.12]],[[.13,.7,.32],[.14,.34,.1]]],[[[-.13,.66,.26],[-.14,.28,.02]],[[.13,.58,.02],[.14,.17,-.06]]],[[[-.12,1.0,.42],[-.1,1.02,.88]],null],[[[-.13,.7,.32],[-.14,.34,.1]],[[.12,.6,.1],[.13,.18,.12]]],[[[-.13,.58,.02],[-.14,.17,-.06]],[[.13,.66,.26],[.14,.28,.02]]]][i],s=S(N(i)*T);return{p:i%3?'idle':'hop',po:{a:i%3?.6:1.5,b:i%3?.6:1.5,l:0,k:0,t:.08*s,f:0},x:{leg:K},yaw:.72+.35*s,lean:-.03,roll:.08*s,y:.03*Math.abs(s)};},
 };
-const win2={frog:{a:2.0,b:2.9,t:-.16},cat:{a:2.0,b:2.9,t:-.14},cactus:{a:1.2,b:2.9,t:-.16},drake:{a:2.9,b:2.0,t:-.14},djbot:{a:.3,b:2.9,t:-.12},parrot:{a:2.9,b:1.5,t:-.14},mermaid:{a:2.0,b:2.9,t:-.16},diva:{a:.5,b:2.8,t:-.18},disco:{a:.4,b:2.7,t:-.14},derby:{a:2.9,b:1.8,t:-.14}};
+const win2={possum:{a:2.0,b:2.9,t:-.14},guac:{a:1.7,b:2.9,t:-.12},sloth:{a:2.9,b:2.0,t:-.12},afro:{a:1.6,b:2.9,t:-.1},flam:{a:1.9,b:2.9,t:-.12},frog:{a:2.0,b:2.9,t:-.16},cat:{a:2.0,b:2.9,t:-.14},cactus:{a:1.2,b:2.9,t:-.16},drake:{a:2.9,b:2.0,t:-.14},djbot:{a:.3,b:2.9,t:-.12},parrot:{a:2.9,b:1.5,t:-.14},mermaid:{a:2.0,b:2.9,t:-.16},diva:{a:.5,b:2.8,t:-.18},disco:{a:.4,b:2.7,t:-.14},derby:{a:2.9,b:1.8,t:-.14}};
 export function walkFrame(id,i){let f;
-  if(i<6)f=W[id](i);else if(i===6){const w=win2[id];f={p:'win',po:{l:-.12,k:.12,f:-.1,...w},x:id==='drake'?{w:-.25}:{},yaw:.2,lean:0,roll:w.t*.5,y:id==='cat'?.12:0,s:id==='drake'||id==='djbot'||id==='disco'?.94:1};}
-  else f={p:'idle',po:{...PO.idle,a:.52,b:.52,t:.1,f:-.05},x:id==='drake'?{w:.15}:{},yaw:-.22,lean:0,roll:0,y:0};
+  if(i<6)f=W[id](i);else if(i===6){const w=win2[id];f={p:'win',po:{l:-.12,k:.12,f:-.1,...w},x:id==='drake'?{w:-.25}:id==='flam'?{leg:[[[-.4,.96,.26],[-.8,1.08,.3]],null]}:{},yaw:.2,lean:0,roll:w.t*.5,y:id==='cat'?.12:0,s:id==='drake'||id==='djbot'||id==='disco'||id==='sloth'||id==='guac'?.94:1};}
+  else f={p:'idle',po:{...PO.idle,a:.52,b:.52,t:.1,f:-.05},x:id==='drake'?{w:.15}:id==='possum'?{nobrow:1}:id==='sloth'?{sleep:1}:{},yaw:-.22,lean:0,roll:0,y:0};
   const o=PO[f.p];PO[f.p]={...f.po};Object.assign(X,f.x);let c;try{c=buildChar(id,f.p);}finally{PO[f.p]=o;for(const k in X)delete X[k];}
   if(f.add)for(const a of f.add().flat())c.add(a);
   const fit={frog:.97}[id]||1,g=new THREE.Group(),in1=new THREE.Group();c.scale.multiplyScalar((f.s||1)*fit);
   // lean from the hips, so a tilt does not slide the feet away
-  const hip=id==='mermaid'?.9:.7;c.position.y-=hip;in1.add(c);in1.rotation.set(f.lean,0,f.roll);in1.position.y=hip+f.y;g.add(in1);g.rotation.y=f.yaw;return g;}
+  const hip=f.hip||(id==='mermaid'?.9:.7);if(f.ride!=null){c.position.set(0,.36,-.12);const b=G(c);c=G(b,rocket(f.ride));c.scale.setScalar(.92);}c.position.y-=hip;in1.add(c);in1.rotation.set(f.lean,0,f.roll);in1.position.y=hip+f.y;g.add(in1);g.rotation.y=f.yaw;return g;}

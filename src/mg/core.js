@@ -53,7 +53,7 @@ export class Run{
   item(n,x,y,s,r,a,sx){drawItem(this.g,n,x,y,s,r,a,sx);}
   big(n,x,y,w,f){drawBig(this.g,n,x,y,w,f);}
   // someone on the move, in their own style. t is how far along they are
-  go(id,t,x,y,h,f,r=0,a=1){if(!hasWalk(id))return this.chr(id,Math.sin(t*2)>0?'hop':'idle',x,y,h,f,r,a);const i=Math.floor(t*.95)%6;drawWalk(this.g,id,i,x,y-(id==='frog'?[0,18,36,34,16,0][i]*h/130:0),h,f,r,a);}
+  go(id,t,x,y,h,f,r=0,a=1){if(!hasWalk(id))return this.chr(id,Math.sin(t*2)>0?'hop':'idle',x,y,h,f,r,a);const i=Math.floor(t*(id==='guac'?.6:.95))%6;drawWalk(this.g,id,i,x,y-(id==='frog'?[0,18,36,34,16,0][i]*h/130:0),h,f,r,a);}
   chr(id,pose,x,y,h,f,r,a){drawChar(this.g,id,pose,x,y,h,f,r,a);}
   txt(s,x,y,z=48,c='#fff',al='center',o='rgba(20,12,50,.85)'){const g=this.g;g.font=`${z}px Lilita One,sans-serif`;g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';if(o){g.lineWidth=z*.2;g.strokeStyle=o;g.strokeText(s,x,y);}g.fillStyle=c;g.fillText(s,x,y);}
   rr(x,y,w,h,r,f,s,lw=6){const g=this.g;g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill();}if(s){g.strokeStyle=s;g.lineWidth=lw;g.stroke();}}

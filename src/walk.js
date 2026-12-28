@@ -10,6 +10,12 @@ export const WALK={
   mermaid:{f:(k,i)=>cyc(k,i,6),z:(k,i)=>30+15*S((i+k)*4),r:(k,i)=>-.1*S((i+k)*4+1),fly:1,fx:'bub',sfx:'swim'},
   diva:{f:(k,i)=>cyc(k,i,6),z:(k,i)=>4*ab((i+k)*PI*2),r:(k,i)=>.06*S((i+k)*PI*2),fx:'spr',sfx:'heel'},
   disco:{f:(k,i)=>cyc(k,i,6),z:(k,i)=>15*ab((i+k)*PI*2),r:(k,i)=>.08*S((i+k)*PI*2),fx:'glit',sfx:'groove'},
+  possum:{f:(k,i)=>cyc(k,i,4.5),z:(k,i)=>3*ab((i+k)*PI*1.5),r:(k,i)=>.11*S((i+k)*PI*1.5),e:k=>k-.07*S(k*PI*2),fx:'heart',sfx:'sigh'},
+  guac:{f:(k,i)=>cyc(k,i,6),z:(k,i)=>-13+8*ab((i+k)*PI*2),fx:'puff',sfx:'tumble'},
+  sloth:{f:(k,i)=>cyc(k,i,6),z:(k,i)=>2*ab((i+k)*9),r:(k,i)=>-.03+.02*S((i+k)*7),fx:'zzz',sfx:'putt'},
+  // gone in one puff of smoke, back in another
+  afro:{f:k=>k<.45?6:k<.72?6:7,z:k=>k<.4?26*k:k>.6?22*(1-k):0,e:k=>k<.5?0:1,o:k=>k<.28?1:k<.44?(.44-k)/.16:k<.56?0:k<.72?(k-.56)/.16:1,fx:'smoke',sfx:'poof'},
+  flam:{f:(k,i)=>cyc(k,i,5),z:(k,i)=>9*ab((i+k)*PI*1.7),r:(k,i)=>.05*S((i+k)*PI*1.7),fx:'feather',sfx:'kick'},
   derby:{f:(k,i)=>cyc(k,i,3.6),z:()=>0,r:()=>.07,fx:'spk',sfx:'skate'},
 };
 for(const k in WALK){const w=WALK[k];w.e??=lin;w.ms??=333;w.gap??=0;w.r??=()=>0;}
