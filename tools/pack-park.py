@@ -16,7 +16,7 @@ def cast():
       e=max(m.crop(q).getextrema()[1] for q in[(0,0,W,1),(0,0,1,H),(W-1,0,W,H),(0,H-1,W,H)]);
       if e>40:print('touches the edge: row',y//H,'pose',x//W,e)
       k=Image.new('RGBA',(W,H),(28,18,54,255));k.putalpha(m);k.alpha_composite(c);o.paste(k,(x,y))
-  o.save(A+'cast5.webp',quality=88,alpha_quality=92,method=6);print('cast',o.size,os.path.getsize(A+'cast5.webp')//1024,'KB')
+  o.save(A+'cast6.webp',quality=88,alpha_quality=92,method=6);print('cast',o.size,os.path.getsize(A+'cast6.webp')//1024,'KB')
 if os.path.exists(B+'cast.png'):cast()
 if len(sys.argv)>1 and sys.argv[1]=='cast':sys.exit()
 go('items','items');go('big','big');go('chase','chase',88,92);go('tiles','tiles',88,92);go('train','train',72,90);go('yeti','yeti',88,92);go('rex','rex',88,92)

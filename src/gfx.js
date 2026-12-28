@@ -22,7 +22,7 @@ export const warm=src=>{fetch(src).then(r=>r.blob()).catch(()=>{});};
 // a soft backdrop: shrunk to a few pixels and smoothed back up once, instead of a live blur
 export function soft(c,im){if(!im?.naturalWidth||!c.getContext)return;const s=document.createElement('canvas');s.width=s.height=18;const a=s.getContext('2d');a.drawImage(im,0,0,18,18);c.width=c.height=160;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,160,160);}
 // Party Park characters are drawn finer than the Christmas ones, so sizes are read from the picture itself
-const sheet=()=>TH.park?'cast5.webp':'chars.webp';
+const sheet=()=>TH.park?'cast6.webp':'chars.webp';
 const goods=()=>TH.park?'items2.webp':'items.webp';
 export const core=()=>Promise.all([load('chars',art(sheet())),load('items',art(goods()))]);
 export function drawChar(g,id,pose,x,y,h,flip,rot=0,al=1){const w=h*CW/CH;g.save();g.globalAlpha*=al;g.translate(x,y);if(rot)g.rotate(rot);if(flip)g.scale(-1,1);const m=IM.chars,cw=m.naturalWidth/4,ch=m.naturalHeight/ROWS();g.drawImage(m,col(id,pose)*cw,row(id)*ch,cw,ch,-w/2,-h*.955,w,h);g.restore();}
@@ -37,7 +37,8 @@ export function domBig(n,w){const d=el('sp');const i=BIG.indexOf(n),h=w*BH/BW;d.
 // travelling frames of the Party Park characters: 0 to 5 are one stride, 6 is a second party pose, 7 a second way of standing.
 // They are drawn at 3.4 units a frame instead of 2.95, so they are shown that much bigger to match.
 const WK=3.4/2.95,WF=.0705,CF=.045;
-export const loadWalk=ch=>TH.park?load('w_'+ch,art('w_'+ch+'.webp')):0;
+const wf=ch=>(ch==='possum'||ch==='guac'||ch==='sloth'?'w2_':'w_')+ch+'.webp';
+export const loadWalk=ch=>TH.park?load('w_'+ch,art(wf(ch))):0;
 export const hasWalk=ch=>{const m=IM['w_'+ch];return TH.park&&!!m?.complete&&!!m.naturalWidth;};
-export function setWalk(d,ch,f,h){const H=h*WK,W=H*.96,w=h*CW/CH;d.style.cssText+=`;width:${W}px;height:${H}px;margin-left:${(w-W)/2}px;margin-bottom:${h*CF-H*WF}px;background:url(${art('w_'+ch+'.webp')}) ${-(f%4)*W}px ${-(f>>2)*H}px/${W*4}px ${H*2}px no-repeat`;}
+export function setWalk(d,ch,f,h){const H=h*WK,W=H*.96,w=h*CW/CH;d.style.cssText+=`;width:${W}px;height:${H}px;margin-left:${(w-W)/2}px;margin-bottom:${h*CF-H*WF}px;background:url(${art(wf(ch))}) ${-(f%4)*W}px ${-(f>>2)*H}px/${W*4}px ${H*2}px no-repeat`;}
 export function drawWalk(g,ch,f,x,y,h,flip,rot=0,al=1){const m=IM['w_'+ch],cw=m.naturalWidth/4,k=m.naturalHeight/2,H=h*WK,W=H*.96;g.save();g.globalAlpha*=al;g.translate(x,y);if(rot)g.rotate(rot);if(flip)g.scale(-1,1);g.drawImage(m,(f%4)*cw,(f>>2)*k,cw,k,-W/2,-H*(1-WF),W,H);g.restore();}
