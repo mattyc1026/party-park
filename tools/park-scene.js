@@ -50,8 +50,11 @@ const I2={
 export let PTYPE='';export const setP=t=>{PTYPE=t;};
 const icon0=(g,t)=>{g.restore();g.save();icon(g,t);g.save();};
 export function ptile(n){const[c,sd,rim]=PC[n.t]||EC,big=(n.t==='g'||n.t==='r')?1:1.13;const top=canvasTex(256,256,g=>{g.fillStyle=c;g.fillRect(0,0,256,256);const q=g.createRadialGradient(100,90,10,128,128,140);q.addColorStop(0,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(0,0,0,.1)');g.fillStyle=q;g.fillRect(0,0,256,256);g.lineWidth=11;g.strokeStyle=rim;g.beginPath();g.arc(128,128,112,0,7);g.stroke();if(I2[n.t]){g.save();g.translate(128,128);g.lineCap=g.lineJoin='round';g.fillStyle=g.strokeStyle='#fff';I2[n.t](g);g.restore();}else icon(g,n.t);});
-  const t=new THREE.Mesh(new THREE.CircleGeometry(.97*big,48),texM(top,{r:.3,cc:.8,env:.35}));t.rotation.x=-PI/2;t.position.y=.345;t.receiveShadow=true;
-  return at(G(cyl(1.2*big,1.28*big,.16,M('#fdfeff',{r:.9}),[0,.08,0]),lathe([[0,.05],[1.03*big,.05],[1.06*big,.12],[1.06*big,.26],[.97*big,.34],[0,.34]],M(sd,{r:.35,cc:.7})),t),n.x,n.y||0,n.z);}
+  const t=new THREE.Mesh(new THREE.CircleGeometry(.97*big,48),texM(top,{r:.3,cc:.8,env:.35}));t.rotation.x=-PI/2;t.position.y=.525;t.receiveShadow=true;
+  return at(G(foot(big),lathe([[0,.2],[1.03*big,.2],[1.06*big,.26],[1.06*big,.44],[.97*big,.52],[0,.52]],M(sd,{r:.35,cc:.7})),t),n.x,n.y||0,n.z);}
+const foot=big=>G(cyl(1.15*big,1.22*big,.26,M('#fdfeff',{r:.9}),[0,.13,0]));
+// the foot alone, under spaces that the game draws itself
+export const pplate=n=>at(foot(1.13),n.x,n.y||0,n.z);
 
 // ---- creatures
 export const kraken=(p)=>{const K=M('#8a3bd6',{r:.3,cc:.8}),K2=M('#c78bff',{r:.4,cc:.5}),up=p===1;const arm=(x,z,s,h,w)=>{const P=up?[[x,.1,z],[x*1.5,h*.6,z+.1],[x*1.2,h,z],[x*1.75+w,h*1.28,z],[x*1.5+w,h*1.5,z]]:[[x,.1,z],[x*1.7,h*.35,z+.1],[x*1.9,h*.7,z],[x*1.6+w,h*.8,z]];return G(taper(P,t=>.2*(1-t*.72)*s,K),[0,1,2,3].map(i=>{const c=new THREE.CatmullRomCurve3(P.map(q=>new THREE.Vector3(...q))).getPoint(.25+i*.17);return sph(.085*s*(1-i*.15),K2,[c.x,c.y,c.z+.15*s]);}));};

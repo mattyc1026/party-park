@@ -25,7 +25,7 @@ export function shape(fn,d,m,p,rot,s,bev=.03){const sh=new THREE.Shape();fn(sh);
 export function starShape(R=1,r=.5,n=5){return s=>{for(let i=0;i<n*2;i++){const a=i*PI/n+PI/2,q=i%2?r:R;s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q);}s.closePath();};}
 export const G=(...c)=>{const g=new THREE.Group();c.flat(9).forEach(x=>x&&g.add(x));return g;};
 export const at=(o,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.multiplyScalar(s);return o;};
-export function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+export function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d',{willReadFrequently:true}),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
 export function texM(t,o={}){return new THREE.MeshPhysicalMaterial({map:t,roughness:o.r??.6,clearcoat:o.cc??0,envMapIntensity:o.env??.4,transparent:!!o.tr,emissive:new THREE.Color(o.e?'#fff':'#000'),emissiveMap:o.e?t:null,emissiveIntensity:o.e||0});}
 export function stripes(a='#e0202c',b='#fff',n=8,slant=1){const t=canvasTex(256,256,(g)=>{g.fillStyle=b;g.fillRect(0,0,256,256);g.fillStyle=a;const w=256/n;for(let i=-n*2;i<n*2;i+=2){g.beginPath();g.moveTo(0,i*w);g.lineTo(256,(i+slant*2)*w);g.lineTo(256,(i+1+slant*2)*w);g.lineTo(0,(i+1)*w);g.fill();}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 let seed=7;export const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};export const reseed=s=>{seed=s;};
