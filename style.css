@@ -11,6 +11,7 @@ button{font:400 22px 'Lilita One',sans-serif;color:#fff;border:0;border-radius:1
 button:active{transform:translateY(4px);box-shadow:0 1px 0 #97101f}
 button.g{background:#1fa352;box-shadow:0 5px 0 #0e6a32,0 9px 16px rgba(10,5,40,.35)}button.b{background:#3a5fe0;box-shadow:0 5px 0 #213a99,0 9px 16px rgba(10,5,40,.35)}button.y{background:#ffb81c;color:#5a2b00;text-shadow:none;box-shadow:0 5px 0 #b87700,0 9px 16px rgba(10,5,40,.35)}button.q{background:rgba(255,255,255,.16);box-shadow:none}
 button:disabled{opacity:.45}
+button.ld{display:flex;align-items:center;justify-content:center;gap:11px}button.ld i{width:19px;height:19px;border:3.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:ldsp .8s linear infinite}@keyframes ldsp{to{transform:rotate(360deg)}}
 input{width:100%;font:400 24px 'Lilita One',sans-serif;color:#2a1450;background:#fff;border:0;border-radius:16px;padding:13px 16px;text-align:center;-webkit-user-select:text;user-select:text;outline:4px solid transparent}input:focus{outline-color:#ffb81c}
 label{display:block;font-size:15px;margin:0 0 6px;opacity:.9}
 .sp{display:block;flex:none;pointer-events:none}

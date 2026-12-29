@@ -33,18 +33,20 @@ let wl;const wake=async()=>{try{if(!document.hidden&&G)wl=await navigator.wakeLo
 
 let G=null; // current room
 const home=$('home');
-function screenHome(){G?.leave();G=null;document.body.className='';$('hud').hidden=$('board').hidden=$('mg').hidden=pb.hidden=true;$('pz').hidden=true;$('over').innerHTML=$('prompt').innerHTML='';home.hidden=false;home.innerHTML='';music(false,'-');showMu(false);theme(mine());
+let tries=0;function screenHome(){tries++;G?.leave();G=null;document.body.className='';$('hud').hidden=$('board').hidden=$('mg').hidden=pb.hidden=true;$('pz').hidden=true;$('over').innerHTML=$('prompt').innerHTML='';home.hidden=false;home.innerHTML='';music(false,'-');showMu(false);theme(mine());
   home.append(H('<img class="logo" src="'+art('logo.webp')+'" alt="'+TH.name+'">'));const b=H('','btns');b.append(btn('Create Game','',()=>form('create')),btn('Join Game','g',()=>form('join')),btn('TV Screen','b',()=>form('tv')),btn('Settings','q',screenSet));home.append(b);ready();
   const r=ss.get('cp_room');if(r){const x=btn('Rejoin '+r,'y',()=>enter(r,ss.get('cp_tv')==='1'));b.prepend(x);}}
 // both games, side by side
 const games=(on,f)=>{const g=H('','games');for(const[k,d,n]of[['park','p/','Party Park'],['xmas','a/','Christmas Party']]){const e=H(`<img src="${d}logo.webp" alt=""><span>${n}</span>`,k===on?'on':'');e.setAttribute('role','button');e.onclick=()=>{unlock();sfx('tap');f(k);};g.append(e);}return g;};
 function screenSet(){home.innerHTML='';const p=H('','panel');p.append(H('<h2 style="text-align:center">Settings</h2>'));const l=H('<label>Game</label>');l.append(games(mine(),k=>{store.set('cp_game',k);theme(k);screenSet();}));p.append(l,btn('Done','g',screenHome));home.append(p);}
+// The tapped button says what is happening whenever getting into a game takes more than a moment
+const loading=(b,t)=>{const h=b.innerHTML,T=[setTimeout(()=>{b.classList.add('ld');b.innerHTML='<i></i>'+t;},250),setTimeout(()=>{if(b.isConnected)lost();},12000)];return ok=>{clearTimeout(T[1]);if(ok)return;clearTimeout(T[0]);b.classList.remove('ld');b.innerHTML=h;};};
 function form(k){if(k!=='join')ready();home.innerHTML='';home.append(H('<img class="logo" style="width:min(46vw,28vh,240px)" src="'+art('logo.webp')+'" alt="">'));const p=H('','panel');p.style.marginTop='14px';let nm,cd;const field=(l,o)=>{const d=H(`<label>${l}</label>`),i=document.createElement('input');Object.assign(i,o);i.setAttribute('aria-label',l);i.autocomplete='off';d.append(i);p.append(d);return i;};
   if(k!=='tv'){nm=field('Name',{maxLength:12,value:store.get('cp_name')||''});}
   if(k!=='create'){cd=field('Room code',{maxLength:4,value:(Q.get('room')||'').toUpperCase()});cd.style.textTransform='uppercase';cd.style.letterSpacing='8px';cd.setAttribute('autocapitalize','characters');}
-  let busy=false;const go=async c=>{if(busy)return;if(nm){const v=nm.value.trim();if(!v){toast('Enter your name');nm.focus();return;}store.set('cp_name',v);}
-    if(c!=='new'){c=cd.value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){toast('Enter the 4 letter code');cd.focus();return;}}busy=true;document.activeElement?.blur();try{if(c==='new')await create(k==='tv');else await enter(c,k==='tv');}catch(e){lost(e);}busy=false;};
-  if(k==='create')p.append(btn('Create','',()=>go('new')));if(k==='join')p.append(btn('Join','g',()=>go()));if(k==='tv')p.append(btn('Show on This Screen','b',()=>go()),btn('Start a New Room','',()=>go('new')));p.append(btn('Back','q',screenHome));home.append(p);}
+  let busy=false;const go=async(c,e)=>{if(busy)return;const b=e.currentTarget;if(nm){const v=nm.value.trim();if(!v){toast('Enter your name');nm.focus();return;}store.set('cp_name',v);}
+    if(c!=='new'){c=cd.value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){toast('Enter the 4 letter code');cd.focus();return;}}busy=true;document.activeElement?.blur();const end=loading(b,k==='create'?'Creating game...':k==='join'?'Joining game...':'Loading...');let ok;try{ok=c==='new'?await create(k==='tv'):await enter(c,k==='tv',p);}catch(e){lost(e);}end(ok);busy=!!ok;};
+  if(k==='create')p.append(btn('Create','',e=>go('new',e)));if(k==='join')p.append(btn('Join','g',e=>go('',e)));if(k==='tv')p.append(btn('Show on This Screen','b',e=>go('',e)),btn('Start a New Room','',e=>go('new',e)));p.append(btn('Back','q',screenHome));home.append(p);}
 // An answer from the server. If the connection has gone quiet (the phone slept, or changed networks) a new one is opened
 let up=false;net.online(v=>{up=!!v;});
 const hear=async f=>{let t=Date.now();const iv=setInterval(()=>{if(!document.hidden&&Date.now()-t>(up?2500:12000)){t=Date.now();net.kick();}},250);try{return await f();}finally{clearInterval(iv);}};
@@ -53,13 +55,13 @@ let spare=null,sp=null;
 const reserve=()=>sp??=(async()=>{const L='ABCDEFGHJKLMNPRSTUVWXYZ';for(let k=0;k<12;k++){const c=[0,0,0,0].map(()=>L[Math.floor(Math.random()*L.length)]).join('');const m=await hear(()=>net.look(c));if(m&&net.now()-m.at<864e5)continue;spare={c,t:Date.now()};return;}throw new Error('busy');})().finally(()=>{sp=null;});
 const ready=()=>{if(!spare||Date.now()-spare.t>3e4)reserve().catch(()=>{});};
 document.addEventListener('visibilitychange',()=>{if(document.hidden||G)return;if(!up)net.kick();reserve().catch(()=>{});});
-const open=(c,tv)=>{ss.set('cp_room',c);ss.set('cp_tv',tv?'1':'0');home.innerHTML='';G=new Room(c,tv);wake();};
-const lost=e=>{console.error(e);toast('Could not connect. Check your internet.');};
-async function create(tv){while(!spare)await reserve();const c=spare.c,at=net.now();spare=null;net.room(c);
-  net.set('',{meta:tv?{at}:{at,h:me},set:{t:10,th:mine()},...(tv?{}:{p:{[me]:{n:store.get('cp_name')||'Player',ch:CHARS[Math.floor(Math.random()*CHARS.length)],j:at}}})}).catch(lost);open(c,tv);}
-async function enter(c,tv){net.room(c);const[m,s,g,P]=await hear(()=>Promise.all(['meta','set','g','p'].map(k=>net.get(k))));if(!m){toast('No room with that code');ss.set('cp_room',null);return;}theme(s?.th||'xmas');
+const open=(c,tv,keep)=>{ss.set('cp_room',c);ss.set('cp_tv',tv?'1':'0');if(keep?.isConnected)keep.inert=true;else home.innerHTML='';G=new Room(c,tv);wake();return true;};
+const lost=e=>{if(e)console.error(e);toast('Could not connect. Check your internet.');};
+async function create(tv){const n=tries;while(!spare)await reserve();if(n!==tries)return;const c=spare.c,at=net.now();spare=null;net.room(c);
+  net.set('',{meta:tv?{at}:{at,h:me},set:{t:10,th:mine()},...(tv?{}:{p:{[me]:{n:store.get('cp_name')||'Player',ch:CHARS[Math.floor(Math.random()*CHARS.length)],j:at}}})}).catch(lost);return open(c,tv);}
+async function enter(c,tv,keep){const n=tries;net.room(c);const[m,s,g,P]=await hear(()=>Promise.all(['meta','set','g','p'].map(k=>net.get(k))));if(n!==tries)return;if(!m){toast('No room with that code');ss.set('cp_room',null);return;}theme(s?.th||'xmas');
   if(!tv){const ps=P||{};if(g&&!JSON.parse(g.s).pl[me]){toast('That game already started');return;}if(!ps[me]){if(!g&&Object.keys(ps).length>=8){toast('That room is full');return;}const used=Object.values(ps).map(p=>inTheme(p.ch));const free=CHARS.filter(x=>!used.includes(x));net.set('p/'+me,{n:store.get('cp_name')||'Player',ch:free[Math.floor(Math.random()*free.length)],j:net.now()}).catch(lost);}if(!m.h)net.tx('meta/h',h=>h?undefined:me).catch(()=>{});}
-  open(c,tv);}
+  return open(c,tv,keep);}
 
 // event space choices
 const SLOW=['poi.stuck','wrap.stuck','caramel.stuck','bliz.freeze'];
