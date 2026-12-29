@@ -1,5 +1,5 @@
 // Party Park: sixteen more, each one played a different way
-import {Arena,cl} from './core.js';import {U} from './park.js';import {FULL} from './full.js';import {sfx} from '../audio.js';import {TEAM} from '../gfx.js';
+import {Arena,cl} from './core.js';import {U} from './park.js';import {sfx} from '../audio.js';import {TEAM} from '../gfx.js';
 const PI=Math.PI,PI2=PI*2,hyp=Math.hypot,{pick,shuf,wander,edge,wrap,alive,stage,sky,stars,ease}=U;
 const checks=(g,a,b,n=10)=>{const z=1000/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){g.fillStyle=(i+j)%2?a:b;g.fillRect(i*z,j*z,z+1,z+1);}};
 const poly=(g,P)=>{g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();};
@@ -224,7 +224,7 @@ J.mouth=c=>{const GR=c.group,n=GR.length,ME=GR.indexOf(c.me),SQ=GR.map(()=>[...A
      for(const f of L){const u=t-f.t;if(u<0||u>TT+.2||f.d===1)continue;const k=cl(u/TT,0,1);c.circ(f.x,f.y,(110-k*52),null,f.g?'rgba(255,79,160,.85)':'rgba(40,140,60,.85)',8);c.circ(f.x,f.y,20+k*22,'rgba(60,30,10,.22)');}
      const o=yk>0?.35:chew>0?.35+Math.abs(Math.sin(t*28))*.5:1,z=128;c.shade(M.x,M.y+132,86);c.circ(M.x,M.y,z,yk>0?'#8fd06a':'#ff7a5c','#8c2a1a',9);for(const k of[-1,1]){c.circ(M.x+k*46,M.y-84,30,'#fff','#8c2a1a',5);if(yk>0)c.txt('x',M.x+k*46,M.y-88,48,'#2a1a55','center',null);else c.circ(M.x+k*42,M.y-80,13,'#2a1a55');}g.fillStyle='#5a0f1c';g.beginPath();g.ellipse(M.x,M.y+26,84,14+56*o,0,0,7);g.fill();g.save();g.clip();c.circ(M.x,M.y+26+66*o,44,'#ff6f8a');g.fillStyle='#fff';g.fillRect(M.x-54,M.y+26-(14+56*o)-4,108,22);g.restore();c.chr(c.pl[c.solo].ch,yk>0?'lose':'win',M.x,M.y-104,104);if(c.isSolo)arrow(c,M.x,M.y-216,t);
      for(const f of L){const u=t-f.t;if(u<0||f.d===1)continue;const[sx,sy]=seat(f.i),k=u/TT;if(k<=1){const h=Math.sin(k*PI);food(f,sx+(f.x-sx)*k,sy-90+(f.y-sy+90)*k-h*150,92+h*46,t*7+f.i);}else if(k<2.2){g.globalAlpha=cl(2.2-k,0,1);food(f,f.x,f.y+(k-1)*60,92-(k-1)*30,f.i);g.globalAlpha=1;}}
-     GR.forEach((p,i)=>{const[x,y]=seat(i),me=p===c.me,h=me?186:150;c.chr(c.pl[p].ch,'idle',x,y+20,h);const g1=SQ[i][CNT[i]%60];if(!me||cd<=0)food({g:g1},x+36,y-h*.5,me?104:70,0);if(me)arrow(c,x,y-h-4,t);});c.rr(380,18,280,76,38,'rgba(20,14,50,.7)');c.item('cookie',430,56,62);c.txt(s+' / '+FULL(n,CNT,Math.min(30,t)),545,58,50,'#fff04a','center',null);});},final:p=>p===c.solo?s:CNT[GR.indexOf(p)]};};
+     GR.forEach((p,i)=>{const[x,y]=seat(i),me=p===c.me,h=me?186:150;c.chr(c.pl[p].ch,'idle',x,y+20,h);const g1=SQ[i][CNT[i]%60];if(!me||cd<=0)food({g:g1},x+36,y-h*.5,me?104:70,0);if(me)arrow(c,x,y-h-4,t);});});},final:p=>p===c.solo?s:CNT[GR.indexOf(p)]};};
 
 // ---------- everybody paints, one player mops
 J.mop=c=>{const N=22,Z=38,X0=82,Y0=122,G=Array(N*N).fill(0);let cov=0;const put=(x,y,r,v)=>{const a=Math.max(0,Math.floor((x-r-X0)/Z)),b=Math.min(N-1,Math.floor((x+r-X0)/Z)),d=Math.max(0,Math.floor((y-r-Y0)/Z)),e=Math.min(N-1,Math.floor((y+r-Y0)/Z));for(let i=a;i<=b;i++)for(let j=d;j<=e;j++)if(hyp(X0+i*Z+19-x,Y0+j*Z+19-y)<r)G[j*N+i]=v;};const n=c.group.length,PW=[[255,29],[255,29],[420,60],[510,80],[575,102],[610,115],[635,126],[650,138]][Math.min(7,n)],SP=PW[0],MR=PW[1];

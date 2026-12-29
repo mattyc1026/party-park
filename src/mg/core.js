@@ -46,7 +46,10 @@ export class Run{
     for(let i=c.pops.length-1;i>=0;i--){const p=c.pops[i];p.t+=dt;if(p.t>.9){c.pops.splice(i,1);continue;}g.globalAlpha=cl((.9-p.t)*3,0,1);c.txt(p.s,p.x,p.y-p.t*110,64*(p.t<.12?.6+p.t*3.5:1),p.c);}g.globalAlpha=1;}
   botTick(t,dt){const c=this;if(!c.host())return;if(c.def.allAt){if(c.order.every(p=>c.scoreOf(p)>=c.def.allAt)){c.wt=(c.wt||0)+dt;if(c.wt>2.2&&!c.es){c.es=1;c.emit({end:1});}}else c.wt=0;}for(const b of c.bots()){if(b===c.me)continue;if(c.G.bot){const s=c.B=c.B||{};c.G.bot(b,s[b]=s[b]||{s:0,k:[.45,.75,1][c.lv(b)-1]+Math.random()*[.25,.5,.2][c.lv(b)-1]},t,dt);continue;}if(!c.def.bot)continue;
       const G=c.botGoal[b]??(c.botGoal[b]=Math.max(1,Math.round(Math.min(c.def.cap||1e9,gauss(c.def.bot[0]*(c.def.luck?1:[.6,1,1.2][c.lv(b)-1]),c.def.bot[1]*(c.lv(b)===2?1:.7))))));const v=Math.floor(G*cl(t/(c.dur-.6),0,1));if(v!==(c.L[b]?.s)&&(c.L[b]?.at||0)<t-.35){c.L[b]=c.L[b]||{};c.L[b].at=t;c.pub(b,{s:v});}}}
-  finish(){const c=this;c.done=true;c.held=false;const out={};const F=p=>{let v=c.G.final?c.G.final(p):undefined;if(v===undefined)v=c.scoreOf(p);return Number.isFinite(v)?Math.round(v*10)/10:0;};
+  val(p){const c=this;let v=c.G.final?c.G.final(p):undefined;if(v===undefined)v=c.scoreOf(p);return Number.isFinite(v)?Math.round(v*10)/10:0;}
+  // how the 1 vs All goal stands right now, worked out exactly the way the winner is
+  goal(){const c=this,v=p=>Math.max(0,c.val(p)),g=c.def.goal(v(c.solo),c.group.map(v),c.group.length,cl(c.t,0,c.dur));if(c.G.hush?.())g[1]=null;return g;}
+  finish(){const c=this;c.done=true;c.held=false;const out={};const F=p=>c.val(p);
     if(c.G.hostScore){if(c.host())for(const p of c.order)out[p]=F(p);}else{if(c.me)out[c.me]=F(c.me);if(c.host())for(const b of c.bots())out[b]=F(b);}c.G.over?.();c.hud.count('Time!');sfx('stop');c.onDone(out);}
   stop(){const c=this;c.stopped=true;cancelAnimationFrame(c.raf);clearInterval(c.iv);c.U.forEach(u=>u&&u());for(const k in c.hd)(k==='pointerdown'||k==='pointermove'?c.cv:window).removeEventListener(k,c.hd[k]);c.g.setTransform(1,0,0,1,0,0);c.g.clearRect(0,0,c.cv.width,c.cv.height);}
   // drawing helpers in the 1000 x 1000 play space

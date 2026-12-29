@@ -330,12 +330,14 @@ function startMg(S,ev,r,after){const n=S.order.length;let type='ffa';
   if(type==='team'){mg.sides=[];for(let i=0;i<n;i+=2)mg.sides.push([o[i],o[i+1]]);}
   if(type==='solo'){mg.solo=o[0];mg.sides=[[o[0]],o.slice(1)];}
   S.mg=mg;S.phase='mg';S.after=after;ev.push({t:'mgcard',mg});}
+// where a 1 vs All goal ended up: whose it was, how far they got, how much they needed, and of what
+export const goalOf=(mg,def,sc)=>{const v=p=>Math.max(0,Number.isFinite(sc[p])?sc[p]:0),o=mg.sides[1];return def.goal(v(mg.solo),o.map(v),o.length);};
 export function rankMg(mg,def,sc,order){ // -> {win:[pid], pay:{pid:ornaments}}
   const v=p=>Number.isFinite(sc[p])?sc[p]:-1e6,pay={},win=[];for(const p of order)pay[p]=0;
   if(mg.type==='ffa'){const u=[...new Set(order.map(v))].sort((a,b)=>b-a),n=order.length;const zero=u[0]<=(def.floor??0);
     for(const p of order){const k=u.indexOf(v(p));if(zero)continue;if(k===0){pay[p]=10;win.push(p);}else if(k===1&&n>=4)pay[p]=5;else if(k===2&&n>=5)pay[p]=2;else if(def.pay&&k===u.length-1&&n>=3)pay[p]=-3;}}
   else if(mg.type==='team'){const t=mg.sides.map(s=>s.reduce((a,p)=>a+Math.max(v(p),-50),0)),m=Math.max(...t);mg.sides.forEach((s,i)=>s.forEach(p=>{if(t[i]===m&&m>(def.floor??0)){pay[p]=10;win.push(p);}else if(def.pay)pay[p]=-3;}));}
-  else{const o=mg.sides[1],s=def.soloWin?def.soloWin(v(mg.solo),o.map(v),o.length):v(mg.solo)>Math.max(...o.map(v));if(s){pay[mg.solo]=15;win.push(mg.solo);if(def.pay)for(const p of o)pay[p]=-3;}else{for(const p of o){pay[p]=7;win.push(p);}if(def.pay)pay[mg.solo]=-5;}}
+  else{const o=mg.sides[1],[w,a,b]=goalOf(mg,def,sc),s=w?a<b:a>=b;if(s){pay[mg.solo]=15;win.push(mg.solo);if(def.pay)for(const p of o)pay[p]=-3;}else{for(const p of o){pay[p]=7;win.push(p);}if(def.pay)pay[mg.solo]=-5;}}
   return{win,pay};}
 function nextTurn(S,ev,r){S.cur++;S.opts=null;S.left=0;S.go=null;S.pas=0;S.seen=null;S.sk=null;
   if(S.cur>=S.order.length){startMg(S,ev,r,'round');return;}
