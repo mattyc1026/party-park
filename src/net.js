@@ -9,6 +9,7 @@ export const net={
   now:()=>Date.now()+offs,
   room(c){base='rooms/'+c;},
   set:(p,v)=>set(R(p),v),update:(p,v)=>update(R(p),v),push:(p,v)=>push(R(p),v),remove:p=>remove(R(p)),
+  look:async c=>(await get(ref(db,'rooms/'+c+'/meta'))).val(),
   get:async p=>(await get(R(p))).val(),
   on(p,cb){const r=R(p);const u=onValue(r,s=>cb(s.val()));return u;},
   onAdd(p,cb){return onChildAdded(R(p),s=>cb(s.val(),s.key));},
