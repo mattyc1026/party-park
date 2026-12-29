@@ -33,7 +33,7 @@ export const riding=(S,p)=>S.pl[p].pos===START&&!!B.RAIL;
 export const rollInfo=(S,p)=>{const q=S.pl[p];if(q.slow)return{mx:P(3,[3,5,7][q.sl||0]),k:q.slow};if(B.k==='realm')return NODES[q.pos].rl===S.rg?{mx:10,plus:3,k:S.rg}:{mx:6,k:'l'};if(B.k==='xmas')return{mx:10,plus:2,k:'t'};return q.wu?{mx:10,plus:4,k:'t'}:{mx:10};};
 const CLIMB=5,TICKET=10;
 const SHOWT={...SHOWT3,parade:4100,jackpot:4550,balloons:4450,popcorn:4450,eggs:4450,fleet:4450,shower:4450,bump:3650,purse:4400,trapfl:3450,floors:4000,sneeze:3900,jars:3100,pan:4050,giant:4000,kraken:4000,herd:3850,dactyl:4350,whirl:4050,ghosts:4050,quake:4050,broad:4400,meteor:4400,zerog:4100,warp:3400,ufo:4550,spinr:4000,surge:3600};
-export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='move'?e.path.length*340+80:(e.t==='big'?SHOWT[e.k]:DUR[e.t]||0)*PACE+(e.ms&&e.t==='card'?e.ms+150:0)+(e.t==='place'&&e.k===1?2600:0)),0);
+export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='move'?e.path.length*340+80:(e.t==='big'?SHOWT[e.k]:DUR[e.t]||0)*PACE+(e.ms&&e.t==='card'?e.ms+150:0)+(e.t==='place'&&e.k===1?2600:0)+(e.t==='ball'&&e.l.length>1?1700:0)),0);
 
 export function newGame(players,turns,rng,board='midway'){
   setBoard(board);setShut(B.season2);const S={b:board,turns,round:1,order:[],cur:0,phase:'order',pl:{},star:0,traps:[],left:0,opts:null,mg:null,mgn:0,bag:{},after:null,skip:0,pot:B.TREE?8:0,ek:null};
