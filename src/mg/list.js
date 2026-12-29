@@ -1,7 +1,7 @@
 // name, one line how to play, type, backdrop, seconds. bot:[average, spread] for computer players.
 import {FULL,BELLS} from './full.js';import {P as Px,onTheme,TH} from '../theme.js';
 // What decides a 1 vs All game: whose goal it is (0 the one, 1 the group), how far along they are, how much they need, and of what.
-// They win by reaching it and lose by falling short. The screen shows these same numbers during the game and in the results
+// They win by reaching it and lose by falling short. The screen shows these same numbers during the game
 const out=(k,w)=>(s,o,n)=>[0,s,Math.ceil(n*k),w],sum=o=>o.reduce((a,b)=>a+Math.max(0,b),0);
 const d=(id,name,how,type,bg,dur,o={})=>({id,name,how,type,bg,dur,...o});
 export const MGS=[
