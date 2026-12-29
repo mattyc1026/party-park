@@ -2,7 +2,7 @@
 import {CHARS,BIG} from './names.js';
 export const LISTS={park:['frog','cat','cactus','drake','djbot','parrot','mermaid','diva','disco','derby','possum','guac','sloth','afro','flam'],xmas:CHARS.slice()};
 // the order the start screen shows them in
-export const SHELF=['flam','afro','cat','possum','frog','mermaid','sloth','djbot','drake','disco','cactus','parrot','diva','guac','derby'];
+export const SHELF=['cat','cactus','diva','djbot','drake','mermaid','parrot','guac','afro','sloth','frog','disco','derby','flam','possum'];
 export const TH={id:'park',park:true,dir:'p/',name:'Party Park'};
 const ALIAS={elf:'duck',santa:'ringmaster',snowman:'cat',reindeer:'parrot',princess:'mermaid',nutcracker:'djbot',krampus:'ringmaster',raccoon:'bandit',penguin:'duck'};
 export const EXTRAS={park:['ringmaster','bandit','duck'],xmas:['krampus','raccoon','penguin']};
