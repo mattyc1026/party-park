@@ -1,5 +1,5 @@
 // Party Park: says in plain words what just happened, why, and what it did to each player
-import {B,NODES,START} from './board.js';import {ITEM,dist,holeAt,ring} from './engine.js';
+import {B,NODES,START} from './board.js';import {ITEM,holeAt,ring} from './engine.js';
 const at=x=>x&&typeof x==='object'?x[B.id]??x._:x;
 // {p} the player it is about, {o} the other one, {b} whoever set it. {p's} is "your" or "Sizzle Puff's"
 const T={
@@ -88,7 +88,9 @@ const T={
  spinr:()=>['Spinning rings!','The rings spun around.'],
 };
 // spaces between two spots: ahead is plus, back is minus
-const gap=(a,b)=>{const f=dist(a,b,true),k=dist(b,a,true);return f>=99&&k>=99?0:f<=k?f:-k;};
+// counted on the whole map, so a path the tide or the lava just closed doesn't turn a step back into a long way ahead
+const steps=(a,b)=>{if(a===b)return 0;const q=[[a,0]],s=new Set([a]);while(q.length){const[n,d]=q.shift();for(const m of NODES[n].next){if(s.has(m))continue;if(m===b)return d+1;s.add(m);q.push([m,d+1]);}}return 99;};
+const gap=(a,b)=>{const f=steps(a,b),k=steps(b,a);return f>=99&&k>=99?0:f<=k?f:-k;};
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 // what the card shows. me is the player on this screen, nm gives a name
 export function tell(e,me,nm){const x=e.x||{},you=p=>p===me,name=p=>p==null?'Someone':you(p)?'you':nm(p),them=p=>you(p)?'you':'them';if(e.k==='rex')x.any=e.rows.length;
