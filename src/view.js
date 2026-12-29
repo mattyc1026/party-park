@@ -246,7 +246,14 @@ export class View{
     switch(e.k){
       case 'parade':{sfx('win');const m=march(['drum','teddy','balloon','bell','robot','drum','hat','balloon'],150,40,3000);await v.wait(350);await v.fling(M,{ms:1900,hop:7,rot:0,pose:'win'});hit('orn');await m;await v.wait(300);break;}
       case 'herd':{sfx('avalanche');v.shake(1500);const m=march(['rex','rex','rex','rex'],200,46,2500);await v.wait(250);await v.fling(M,{ms:1900,hop:8,rot:0});await m;await v.wait(500);break;}
-      case 'jackpot':{for(const p in e.a)v.give(p,e.a[p]);sfx('lose');await v.wait(500);const o=v.overlay('solid stg'),row=H('','cast'),C={};o.append(H('Jackpot','tag'));for(const p of S.order){const c=H('','');c.append(domChar(v.pl[p].ch,'idle',Math.min(118,innerHeight*.17,(innerWidth-30)/Math.min(4,S.order.length)*.98)));row.append(c);C[p]=c;}o.append(row);drumroll(1500*v.pace);const L=S.order;for(let i=0;i<14;i++){L.forEach(p=>C[p].classList.toggle('lit',p===L[(i+L.indexOf(e.w)+1+L.length*14-14)%L.length]));sfx('tick');await v.wait(60+i*9);}L.forEach(p=>C[p].classList.toggle('lit',p===e.w));sfx('crash');sfx('star');o.append(H(`<h1 class="gold popin">${esc(v.nm(e.w))} +${e.v}</h1>`));v.conf(o,60);await v.wait(1150);v.bye(o);v.give(e.w,e.v);v.pose(e.w,'win');await v.wait(450);break;}
+      case 'jackpot':{const L=Object.entries(e.b);if(!L.length){sfx('lose');await v.wait(1600);break;}for(const[p,n]of L)v.give(p,-n);sfx('orn');await v.wait(700);
+        // every slice is as wide as the bet behind it
+        const o=v.overlay('solid stg jk'),W=H('','wheel jw'),row=H('','bets'),C={},sum=L.reduce((a,x)=>a+x[1],0),cs=['#e02748','#1f9d50','#ff8a1c','#8748d6','#2b7be6','#e0a800','#12a5a5','#d7268a'];let at=0;const cut=[],G={};
+        for(const[p,n]of L){const a=at/sum*360;at+=n;const b=at/sum*360;G[p]=[a,b];const c=cs[S.order.indexOf(p)];cut.push(`${c} ${a}deg ${b}deg`);if(b-a>20||L.length<2){const s=$('span','',W);s.style.transform=`rotate(${(a+b)/2}deg)`;const f=avatar(v.pl[p].ch,Math.min(54,innerHeight*.085));f.classList.add('jf');s.append(f);}
+          const d=H('','jb');d.style.setProperty('--c',c);d.append(avatar(v.pl[p].ch,34),H('+'+n));C[p]=d;row.append(d);}
+        W.style.background=`conic-gradient(${cut.join(',')})`;const mid=H(e.pot+'','jp');mid.append(ico(CUR(),30));const box=H('','jx');box.append(H('','ptr'),W,mid);const hd=H('<h1 style="visibility:hidden">+0</h1>');o.append(H('Jackpot','tag'),box,row,hd);await v.wait(900);
+        const[a,b]=G[e.w],end=360*5-(a+(b-a)*(.2+.6*((e.pot*37%100)/100)));drumroll(2600*v.pace);W.style.transition=`transform ${3.3*v.pace}s cubic-bezier(.12,.75,.12,1)`;W.style.transform=`rotate(${end}deg)`;await v.wait(3450);
+        C[e.w].classList.add('lit');sfx('crash');sfx('star');hd.innerHTML=`<h1 class="gold popin">${esc(v.nm(e.w))} +${e.pot}</h1>`;v.conf(o,60);await v.wait(1350);v.bye(o);v.give(e.w,e.pot);v.pose(e.w,'win');await v.wait(450);break;}
       case 'balloons':await prizes('balloon',110);break;
       case 'popcorn':await prizes(['bag','popcorn','bag'].map(()=>'bag'),110,{rot:360});break;
       case 'eggs':await prizes('egg',96,{rot:360});break;

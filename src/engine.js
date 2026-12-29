@@ -33,7 +33,7 @@ export const riding=(S,p)=>S.pl[p].pos===START&&!!B.RAIL;
 export const rollInfo=(S,p)=>{const q=S.pl[p];if(q.slow)return{mx:P(3,[3,5,7][q.sl||0]),k:q.slow};if(B.k==='realm')return NODES[q.pos].rl===S.rg?{mx:10,plus:3,k:S.rg}:{mx:6,k:'l'};if(B.k==='xmas')return{mx:10,plus:2,k:'t'};return q.wu?{mx:10,plus:4,k:'t'}:{mx:10};};
 const CLIMB=5,TICKET=10;
 export const guessPay=mx=>Math.max(2,Math.round(mx/2));
-const SHOWT={...SHOWT3,parade:4100,jackpot:4550,balloons:4450,popcorn:4450,eggs:4450,fleet:4450,shower:4450,bump:3650,purse:4400,trapfl:3450,floors:4000,sneeze:3900,jars:3100,pan:4050,giant:4000,kraken:4000,herd:3850,dactyl:4350,whirl:4050,ghosts:4050,quake:4050,broad:4400,meteor:4400,zerog:4100,warp:3400,ufo:4550,spinr:4000,surge:3600};
+const SHOWT={...SHOWT3,parade:4100,jackpot:7600,balloons:4450,popcorn:4450,eggs:4450,fleet:4450,shower:4450,bump:3650,purse:4400,trapfl:3450,floors:4000,sneeze:3900,jars:3100,pan:4050,giant:4000,kraken:4000,herd:3850,dactyl:4350,whirl:4050,ghosts:4050,quake:4050,broad:4400,meteor:4400,zerog:4100,warp:3400,ufo:4550,spinr:4000,surge:3600};
 export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='move'?e.path.length*340+80:(e.t==='big'?SHOWT[e.k]:DUR[e.t]||0)*PACE+(e.ms&&e.t==='card'?e.ms+150:0)+(e.t==='place'&&e.k===1?2600:0)+(e.t==='ball'&&e.l.length>1?1700:0)),0);
 
 export function newGame(players,turns,rng,board='midway'){
@@ -136,7 +136,7 @@ const onto=(S,n,t)=>{if(S.tt)S.tt[n]=t;else(S.mx??={})[n]=t;};
 export const took=(S,n)=>{if(S.tt)S.tt[n]='g';else if(S.mx)delete S.mx[n];};
 // scatter prizes on plain spaces, mostly where people are about to walk
 function scatter(S,r,c,t){const ok=n=>n!==START&&!starAt(S,n)&&['g','r'].includes(typ(S,n))&&NODES[n].path==='main'&&!S.order.some(p=>S.pl[p].pos===n);const near=shuffle(r,[...new Set(S.order.flatMap(p=>ahead(S.pl[p].pos,12)))].filter(ok)),far=shuffle(r,B.IDS.main.filter(n=>ok(n)&&!near.includes(n)));const o=near.slice(0,c-2).concat(far).slice(0,c);o.forEach(n=>onto(S,n,t));return o;}
-function show(S,ev,r,{k,z,row}){const e={t:'big',k,m:[],z:z||[]},mv=(p,to,d=0)=>{const q=S.pl[p],a=q.pos;q.pos=to;e.m.push([p,d?add(S,p,d):0,a,to]);},on=S.order.filter(p=>!riding(S,p)),rnd=(a,b)=>a+Math.floor(r()*(b-a+1));
+function show(S,ev,r,{k,z,row,bets}){const e={t:'big',k,m:[],z:z||[]},mv=(p,to,d=0)=>{const q=S.pl[p],a=q.pos;q.pos=to;e.m.push([p,d?add(S,p,d):0,a,to]);},on=S.order.filter(p=>!riding(S,p)),rnd=(a,b)=>a+Math.floor(r()*(b-a+1));
   const grab=v=>{const p=rank(S,S.order)[0],L=others(S,p),d=-add(S,p,-v),s=Math.floor(d/L.length);e.o=p;e.d=-d;e.g=Object.fromEntries(L.map(o=>[o,add(S,o,Math.max(1,s))]));const c=B.IDS.main.filter(n=>n!==START&&dist(S.pl[p].pos,n)>8&&!starAt(S,n));mv(p,pick(r,c));};
   const rain=(a,b,n,t)=>{e.g=Object.fromEntries(S.order.map(p=>[p,add(S,p,rnd(a,b))]));const l=last(S);e.o=l;e.g[l]+=add(S,l,8);const i=rItem(r);if(giveItem(S,l,i))e.i=i;e.dr=scatter(S,r,n,t);};
   const turn=()=>{const L=S.order.map(p=>S.pl[p].pos),j=rnd(1,S.order.length-1);S.order.forEach((p,i)=>mv(p,L[(i+j)%L.length]));};
@@ -146,7 +146,7 @@ function show(S,ev,r,{k,z,row}){const e={t:'big',k,m:[],z:z||[]},mv=(p,to,d=0)=>
     case 'herd':for(const p of S.order)mv(p,clear(S,B.fwd(S.pl[p].pos,rnd(6,14))));break;
     case 'bump':for(const p of S.order){const n=rnd(5,12);mv(p,clear(S,r()<.55?B.fwd(S.pl[p].pos,n):B.back(S.pl[p].pos,n)));}break;
     case 'sneeze':{const l=last(S);for(const p of S.order)mv(p,clear(S,p===l?B.fwd(S.pl[p].pos,14):B.back(S.pl[p].pos,rnd(6,10))));e.o=l;break;}
-    case 'jackpot':{e.a={};let v=10;for(const p of S.order){e.a[p]=add(S,p,-10);v-=e.a[p];}e.w=pick(r,S.order);e.v=add(S,e.w,v);break;}
+    case 'jackpot':{e.b={};e.pot=10;for(const p of S.order){const n=Math.min(S.pl[p].orn,Math.max(0,Math.floor(bets?.[p])||0));if(n){e.b[p]=n;add(S,p,-n);e.pot+=n;}}const L=Object.entries(e.b);if(L.length){e.w=wpick(r,L)[0];add(S,e.w,e.pot);}else e.pot=0;break;}
     case 'balloons':rain(1,4,8,'gift');break;
     case 'popcorn':rain(2,6,7,'gift');break;
     case 'eggs':rain(1,4,8,'gift');break;
@@ -378,7 +378,11 @@ export function step(S,a,r){useBoard(S);const ev=P(0,1)?tale(S):[];const p=S.ord
       ev.push({t:'mgres',mg:S.mg,sc:a.sc||{},win,m});const af=S.after;S.mg=null;S.after=null;
       if(af==='turn'){S.phase='end';return ev;}
       S.round++;if(S.round>S.turns){S.round=S.turns;S.phase='final';return ev;}
-      S.cur=0;S.left=0;ev.push({t:'round',n:S.round});boardTurn(S,ev,r);begin(S,ev);return ev;}
+      S.cur=0;S.left=0;ev.push({t:'round',n:S.round});
+      // the Jackpot stops for everyone to bet before the board does anything else
+      if(S.nx?.k==='jackpot'&&S.order.some(x=>S.pl[x].orn>0)){S.nx=null;S.phase='bet';S.bets={at:0};return ev;}
+      boardTurn(S,ev,r);begin(S,ev);return ev;}
+    case 'bet':{if(a.a!=='bet'&&a.a!=='go')return null;const bets={};for(const x of S.order)bets[x]=S.pl[x].cpu?cpuBet(S,x,r):a.b?.[x]||0;S.bets=null;S.nx={k:'jackpot',bets};boardTurn(S,ev,r);begin(S,ev);return ev;}
     case 'final':{mine()?.over?.(S,ev);for(const[k,n,d]of BONUS){const mx=Math.max(...S.order.map(x=>S.pl[x][k]));if(mx<1)continue;const w=S.order.filter(x=>S.pl[x][k]===mx);for(const x of w)S.pl[x].st++;ev.push({t:'bonus',k,n,d,w,v:mx});}
       endNow(S);S.ended=0;ev.push(...placing(S));return ev;}
   }return null;}
@@ -397,6 +401,10 @@ export const needs=S=>({turn:1,junction:1,star:1,steal:1,ev:1}[S.phase]?S.order[
 export const AUTO={order:'go',mini:'go',end:'go',final:'go'};
 // computer choices. lv 1 easy, 2 medium, 3 hard. Dice are always fair.
 const value=(from,n)=>{let v=0,c=n;for(let i=0;i<6;i++){const t=NODES[c].t;if(c===B.TOP)break;v+=t==='g'?1:t==='r'?-1.2:t==='k'?-2.5:t==='tree'||t==='thief'?1.5:0;c=NODES[c].next[0];}return v;};
+// how much a computer player puts on the Jackpot. Every ticket in is one more chance at the pot
+const cpuBet=(S,p,r)=>{const q=S.pl[p],n=q.orn,lv=q.lv||2;if(!n)return 0;if(lv===1)return Math.floor(n*r()*.6);const spare=Math.max(0,n-COST),low=rank(S,S.order).indexOf(p)>=S.order.length/2;
+  if(lv===2)return Math.min(n,Math.max(spare?Math.min(spare,4+Math.floor(r()*12)):0,r()<.75?3+Math.floor(r()*8):0));
+  return n<COST?(low&&r()<.5?n:Math.min(n,5+Math.floor(r()*6))):Math.min(spare,low?25:15)||5;};
 export function cpu(S,r){useBoard(S);const p=S.order[S.cur],q=S.pl[p],lv=q.cpu?(q.lv===3&&r()<.18?2:q.lv||2):2,odds=[.35,.7,.9][lv-1];
   if(S.phase==='turn'&&riding(S,p)){const L=B.LOW,V={up:13,gift:9,rkt:8,gem:11,worm:4,g:4,bulb:3,r:-3,poi:-6,k:-7,snap:-9,jack:-11},v=i=>L[i]==null?-14:(V[S.tt[L[i]]]??0)+i*.55-(S.traps.some(t=>t.n===L[i]&&t.by!==p)?8:0);
     const s=L.map((n,i)=>[lv===1?r():v(i)*.6+(v(i-1)+v(i+1))*.2+r()*(lv===3?1:5),n]).sort((x,y)=>y[0]-x[0])[0][1];return{a:'jump',x:B.ang(s)+(r()*2-1)*[3,1.5,.8][lv-1]*B.GAPA};}
