@@ -88,7 +88,7 @@ export const MGS=[
  d('bubble','Bubble Burst','Aim and let go. Match three to pop them','ffa','roof',34,{bot:[58,16],park:1,home:'toys'}),
 d('doodle','Doodle Duo','One draws, the other guesses. Then you swap','team','room',46,{tv:1,park:1,home:'manor'}),
  d('egg','Egg Toss','Hold, let go in the green, and your partner catches it','team','snow',34,{tv:1,park:1,home:'dino'}),
- d('mouth','Open Wide','Feed broccoli to the big mouth. Keep the donuts away from it','solo','shop',30,{tv:1,park:1,home:'kitchen',mine:'Drag the mouth. Eat donuts, dodge the broccoli',soloWin:(s,o,n)=>s>=FULL(n)}),
+ d('mouth','Open Wide','Tap to throw. Feed the big mouth broccoli and keep the donuts away from it','solo','shop',30,{tv:1,park:1,home:'kitchen',mine:'Drag the mouth. Eat donuts, dodge the broccoli',soloWin:(s,o,n)=>s>=FULL(n,o)}),
  d('mop','Mop Up','Everybody paints the floor. One player mops it up','solo','room',28,{arena:1,park:1,home:'manor',mine:'Drag to mop. Keep half of the floor clean',soloWin:(s,o,n)=>s>=50}),
  d('coaster','Hands Up!','Hold to throw your hands up. Duck under the red bars','ffa','roof',26,{tv:1,park:1,home:'midway'}),
  d('plinko','Treasure Plinko','Tap to drop a ball. Aim for the gold','ffa','shop',24,{bot:[88,20],park:1,home:'pinball'}),
