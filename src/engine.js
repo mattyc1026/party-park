@@ -1,7 +1,7 @@
 // Pure game rules. step(S, action, rng) mutates S and returns the list of events for the screens to play.
 import {B,NODES,START,gateAt,STARS,GATES,setBoard,setShut,canGo,isShut} from './board.js';
 import {rules3,DECK3,DUR3,SHOWT3,SHOWN3,broken} from './rules3.js';
-import {MGS} from './mg/list.js';import {P,onTheme} from './theme.js';
+import {MGS,earnOf} from './mg/list.js';import {P,onTheme} from './theme.js';
 export const COST=20, MAXI=3;
 export const ITEM={dice:{n:'Double Dice',d:'Roll two dice'},key:{n:'Golden Key',d:'Opens a locked gate'}};onTheme(()=>Object.assign(ITEM,P({coaltrap:{n:'Coal Trap',d:'Steals 10 ornaments'},icetrap:{n:'Ice Trap',d:'Freezes a player in place'},warp:{n:'Magic Snowflake',d:'Fly straight to the star'}},{coaltrap:{n:'Banana Peel',d:'Steals 10 tickets'},icetrap:{n:'Bubble Gum Trap',d:'Stops a player in place'},warp:{n:'Magic Pinwheel',d:'Fly straight to the star'}})));
 export const WHEEL=[['+5','orn',5,16],['+10','orn',10,14],['Item','item',0,14],['-5','orn',-5,12],['+20','orn',20,5],['-10','orn',-10,10],['All +5','all',5,10],['Item','item',0,8],['+8','orn',8,8],['Star','star',1,3]];
@@ -32,6 +32,7 @@ export const toStar=(S,n,key)=>Math.min(99,...targets(S).map(t=>dist(n,t.n,key))
 export const riding=(S,p)=>S.pl[p].pos===START&&!!B.RAIL;
 export const rollInfo=(S,p)=>{const q=S.pl[p];if(q.slow)return{mx:P(3,[3,5,7][q.sl||0]),k:q.slow};if(B.k==='realm')return NODES[q.pos].rl===S.rg?{mx:10,plus:3,k:S.rg}:{mx:6,k:'l'};if(B.k==='xmas')return{mx:10,plus:2,k:'t'};return q.wu?{mx:10,plus:4,k:'t'}:{mx:10};};
 const CLIMB=5,TICKET=10;
+export const guessPay=mx=>Math.max(2,Math.round(mx/2));
 const SHOWT={...SHOWT3,parade:4100,jackpot:4550,balloons:4450,popcorn:4450,eggs:4450,fleet:4450,shower:4450,bump:3650,purse:4400,trapfl:3450,floors:4000,sneeze:3900,jars:3100,pan:4050,giant:4000,kraken:4000,herd:3850,dactyl:4350,whirl:4050,ghosts:4050,quake:4050,broad:4400,meteor:4400,zerog:4100,warp:3400,ufo:4550,spinr:4000,surge:3600};
 export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='move'?e.path.length*340+80:(e.t==='big'?SHOWT[e.k]:DUR[e.t]||0)*PACE+(e.ms&&e.t==='card'?e.ms+150:0)+(e.t==='place'&&e.k===1?2600:0)+(e.t==='ball'&&e.l.length>1?1700:0)),0);
 
@@ -330,14 +331,12 @@ function startMg(S,ev,r,after){const n=S.order.length;let type='ffa';
   if(type==='team'){mg.sides=[];for(let i=0;i<n;i+=2)mg.sides.push([o[i],o[i+1]]);}
   if(type==='solo'){mg.solo=o[0];mg.sides=[[o[0]],o.slice(1)];}
   S.mg=mg;S.phase='mg';S.after=after;ev.push({t:'mgcard',mg});}
-// where a 1 vs All goal ended up: whose it was, how far they got, how much they needed, and of what
-export const goalOf=(mg,def,sc)=>{const v=p=>Math.max(0,Number.isFinite(sc[p])?sc[p]:0),o=mg.sides[1];return def.goal(v(mg.solo),o.map(v),o.length);};
 export function rankMg(mg,def,sc,order){ // -> {win:[pid], pay:{pid:ornaments}}
   const v=p=>Number.isFinite(sc[p])?sc[p]:-1e6,pay={},win=[];for(const p of order)pay[p]=0;
   if(mg.type==='ffa'){const u=[...new Set(order.map(v))].sort((a,b)=>b-a),n=order.length;const zero=u[0]<=(def.floor??0);
     for(const p of order){const k=u.indexOf(v(p));if(zero)continue;if(k===0){pay[p]=10;win.push(p);}else if(k===1&&n>=4)pay[p]=5;else if(k===2&&n>=5)pay[p]=2;else if(def.pay&&k===u.length-1&&n>=3)pay[p]=-3;}}
   else if(mg.type==='team'){const t=mg.sides.map(s=>s.reduce((a,p)=>a+Math.max(v(p),-50),0)),m=Math.max(...t);mg.sides.forEach((s,i)=>s.forEach(p=>{if(t[i]===m&&m>(def.floor??0)){pay[p]=10;win.push(p);}else if(def.pay)pay[p]=-3;}));}
-  else{const o=mg.sides[1],[w,a,b]=goalOf(mg,def,sc),s=w?a<b:a>=b;if(s){pay[mg.solo]=15;win.push(mg.solo);if(def.pay)for(const p of o)pay[p]=-3;}else{for(const p of o){pay[p]=7;win.push(p);}if(def.pay)pay[mg.solo]=-5;}}
+  else{const o=mg.sides[1],[a,L]=earnOf(def,sc[mg.solo],o.map(p=>sc[p])),m=Math.max(a,...L);pay[mg.solo]=a;o.forEach((p,i)=>pay[p]=L[i]);if(m>0)win.push(...[mg.solo,...o].filter(p=>pay[p]===m));}
   return{win,pay};}
 function nextTurn(S,ev,r){S.cur++;S.opts=null;S.left=0;S.go=null;S.pas=0;S.seen=null;S.sk=null;
   if(S.cur>=S.order.length){startMg(S,ev,r,'round');return;}
@@ -361,7 +360,9 @@ export function step(S,a,r){useBoard(S);const ev=P(0,1)?tale(S):[];const p=S.ord
         if(a.k==='warp'){const T=targets(S).map(t=>[dist(q.pos,t.n,true),t]).sort((x,y)=>x[0]-y[0])[0][1],f=q.pos;ev.push({t:'warp',p,from:f,to:T.n});q.pos=T.n;S.used=0;S.left=0;S.phase='end';if(B.k==='candy'){if(offer(S,p,T.n))S.seen=T.n;}else arrive(S,ev,r,p,f);return ev;}
         return null;}
       if(a.a!=='roll')return null;
-      {const ri=rollInfo(S,p);if(q.slow&&P(0,1)&&(q.sl||0)<2)q.sl=(q.sl||0)+1;else{q.slow=0;q.sl=0;}S.ek=null;S.seen=null;const d=[1+Math.floor(r()*ri.mx)];if(S.dbl||q.wd)d.push(1+Math.floor(r()*10));q.wd=Math.max(0,(q.wd||0)-1);if(q.wu&&ri.plus)q.wu--;S.left=d.reduce((x,y)=>x+y)+(ri.plus||0);S.dbl=0;S.used=0;ev.push({t:'roll',p,d,...(ri.plus?{x:ri.plus}:{})});if(S.snk){S.snk=0;if(S.left>6){S.left=0;const f=q.pos;q.pos=START;S.phase='end';ev.push({t:'caught',p,from:f,to:START,d:add(S,p,-10)});return ev;}}walk(S,ev,r);return ev;}
+      {const ri=rollInfo(S,p);if(q.slow&&P(0,1)&&(q.sl||0)<2)q.sl=(q.sl||0)+1;else{q.slow=0;q.sl=0;}S.ek=null;S.seen=null;const d=[1+Math.floor(r()*ri.mx)];if(S.dbl||q.wd)d.push(1+Math.floor(r()*10));q.wd=Math.max(0,(q.wd||0)-1);if(q.wu&&ri.plus)q.wu--;S.left=d.reduce((x,y)=>x+y)+(ri.plus||0);S.dbl=0;S.used=0;
+      // everyone who guessed a number on the dice while they waited. Fewer numbers to pick from pays less
+      const g={};for(const x in a.gs||{})if(x!==p&&S.pl[x]&&d.includes(a.gs[x]))g[x]=add(S,x,guessPay(ri.mx));S.rc=(S.rc||0)+1;ev.push({t:'roll',p,d,...(ri.plus?{x:ri.plus}:{}),...(Object.keys(g).length?{g}:{})});if(S.snk){S.snk=0;if(S.left>6){S.left=0;const f=q.pos;q.pos=START;S.phase='end';ev.push({t:'caught',p,from:f,to:START,d:add(S,p,-10)});return ev;}}walk(S,ev,r);return ev;}
     case 'junction':if(a.a!=='dir'||!S.opts.includes(a.to))return null;S.go=a.to;S.opts=null;walk(S,ev,r);return ev;
     case 'star':{if(a.a!=='buy')return null;const T=starAt(S,S.sk??q.pos);S.sk=null;
       if(a.y&&T){const c=price(q,T);add(S,p,-c);q.deal=0;q.st+=T.w;ev.push({t:'buy',p,c,n:T.n,w:T.w});if(B.k==='xmas'){shakeTree(S,ev,r);S.phase='end';return ev;}if(T.n===B.TOP){S.left=0;q.pos=START;ev.push({t:'slide',p,from:T.n,to:START,k:'top'});S.phase='end';return ev;}newStar(S,ev,r,T.n===S.star2?2:1);}

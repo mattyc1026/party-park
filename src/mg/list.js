@@ -1,8 +1,27 @@
 // name, one line how to play, type, backdrop, seconds. bot:[average, spread] for computer players.
-import {FULL,BELLS} from './full.js';import {P as Px,onTheme,TH} from '../theme.js';
-// What decides a 1 vs All game: whose goal it is (0 the one, 1 the group), how far along they are, how much they need, and of what.
-// They win by reaching it and lose by falling short. The screen shows these same numbers during the game
-const out=(k,w)=>(s,o,n)=>[0,s,Math.ceil(n*k),w],sum=o=>o.reduce((a,b)=>a+Math.max(0,b),0);
+import {P as Px,onTheme,TH} from '../theme.js';
+// 1 vs All: nobody wins as a group. The one player and everyone else each earn tickets for what they did themselves, and whoever earned the most wins.
+// How well both sides usually do in each game, for 2 to 7 people against the one. Doing just that well pays about the same on either side, so no game favors one of them
+/*PAR*/const PAR={
+ stomp:[[0.97,1.66,2.35,3.03,3.72,4.41],[20.8,20.5,20.3,20.0,19.8,19.5]],
+ twirl:[[0.91,1.47,2.02,2.57,3.13,3.68],[23.9,23.5,23.1,22.7,22.4,22.0]],
+ chase:[[1.72,2.34,2.95,3.57,4.19,4.81],[12.9,13.2,13.6,13.9,14.3,14.7]],
+ alley:[[1.45,2.01,2.58,3.14,3.71,4.27],[16.1,16.4,16.7,16.9,17.2,17.5]],
+ cannon:[[1.01,1.64,2.27,2.9,3.53,4.15],[17.9,17.9,17.9,17.9,17.9,17.9]],
+ breaker:[[1.39,1.89,2.39,2.88,3.38,3.88],[14.1,14.7,15.3,16.0,16.6,17.2]],
+ kraken:[[0.83,1.31,1.79,2.26,2.74,3.21],[21.6,21.5,21.3,21.1,20.9,20.8]],
+ hide:[[0.73,1.3,1.86,2.43,3.0,3.56],[7.1,6.95,6.81,6.66,6.52,6.38]],
+ tug:[[1.17,1.72,2.28,2.83,3.39,3.94],[7.51,7.48,7.45,7.42,7.39,7.36]],
+ cups:[[0.77,1.23,1.69,2.16,2.62,3.08],[7.16,7.11,7.06,7.01,6.96,6.91]],
+ freezetag:[[40.0,38.7,40.1,38.5,43.5,45.2],[11.6,18.1,21.3,24.8,26.3,28.2]],
+ light:[[13.9,16.1,18.3,20.0,22.4,24.3],[13.9,12.1,9.52,7.55,5.81,4.38]],
+ conductor:[[5.74,8.59,11.4,14.3,17.1,20.0],[8.13,8.13,8.14,8.14,8.14,8.15]],
+ watch:[[5.41,7.79,10.2,12.5,14.9,17.3],[87.1,88.1,89.2,90.2,91.2,92.2]],
+ mouth:[[72.1,63.4,57.8,52.4,47.3,42.9],[3.04,3.78,4.14,4.47,4.76,4.97]],
+ crowd:[[1.81,2.42,2.85,3.42,3.89,4.37],[4.39,4.57,4.87,5.23,5.25,5.41]],
+ mop:[[53.0,52.2,52.6,54.3,50.8,52.2],[106.3,80.7,62.8,47.8,39.5,27.9]]};/*END*/
+const PAY=(k,n)=>{const q=PAR[k]||[[1],[1]],i=Math.max(0,Math.min(5,n-2));return[q[0][i]??1,q[1][i]??1];};
+export const earnOf=(def,s,o)=>{const v=x=>Math.max(0,Number.isFinite(x)?x:0),n=o.length,[X,Y]=PAY(def.id,n),f=(x,m)=>Math.max(0,Math.min(m,Math.round(x)));return[f((7.6+n*.2)*v(s)/X,15),o.map(x=>f(7*v(x)/Y,12))];};
 const d=(id,name,how,type,bg,dur,o={})=>({id,name,how,type,bg,dur,...o});
 export const MGS=[
  d('chimney','Chimney Drop','Tap to drop gifts down the chimneys','ffa','roof',22,{bot:[11,3]}),
@@ -52,9 +71,9 @@ export const MGS=[
  d('timber','Timber!','Tap left or right to chop. Dodge the branches','team','slope',22,{bot:[62,14]}),
  d('hockey','Ornament Hockey','Drag to move. Knock it into another goal','team','ice',38,{arena:1,hs:1}),
  d('keepaway','Star Keep Away','Drag to move. Hold the star as long as you can','team','snow',32,{arena:1}),
- d('stomp','Giant Boot Stomp','One controls the boot, the rest run for it','solo','snow',26,{arena:1,mine:'Tap anywhere on the snow to stomp that spot',goal:out(.6,'knocked out')}),
- d('twirl','Candy Cane Twirl','Tap to jump. The spinner taps to switch direction','solo','ice',30,{io:1,goal:out(.6,'knocked out')}),
- d('freezetag','Deep Freeze Tag','One freezes, the rest thaw each other out','solo','ice',30,{arena:1,goal:out(.6,'frozen')}),
+ d('stomp','Giant Boot Stomp','Dodge the boot. The longer you last, the more you win','solo','snow',26,{arena:1,mine:'Tap anywhere on the snow to stomp. Every player you hit pays you'}),
+ d('twirl','Candy Cane Twirl','Tap to jump the spinner. The longer you last, the more you win','solo','ice',30,{io:1,mine:'Tap to switch direction. Every player you knock down pays you'}),
+ d('freezetag','Deep Freeze Tag','Stay free as long as you can. Thaw a friend for extra','solo','ice',30,{arena:1,mine:'Freeze everyone. The longer they stay frozen, the more you win'}),
  d('heave','Sleigh Pull','Tap when the ring meets the bell','team','slope',20,{bot:[40,10]}),
  d('paint','Snow Painters','Drag to cover the snow in your color','team','snow',28,{arena:1}),
  d('toys','Toy Factory','Tap only the toy on the order','team','shop',22,{bot:[17,4]}),
@@ -65,16 +84,16 @@ export const MGS=[
  d('hurdles','Reindeer Relay','Tap to jump the logs','team','slope',22,{bot:[108,20],cap:134}),
  d('sorter','Ornament Sort','Tap the box that matches','team','shop',20,{bot:[22,5],cut:1}),
  d('quiz','Christmas Quiz','Tap the right answer fast','team','room',36,{bot:[42,14],cap:60}),
- d('chase','Krampus Chase','Krampus hunts. Everyone else runs','solo','snow',22,{arena:1,soloAs:'krampus',goal:out(.6,'caught')}),
- d('alley','Snowball Alley','One rolls giant snowballs, the rest dodge','solo','slope',26,{arena:1,goal:out(.6,'knocked out'),cut:1}),
- d('light','Midnight Snack','Grab cookies in the dark. Stay out of the light','solo','ice',28,{arena:1,goal:(s,o,n)=>[1,sum(o),Math.min(35,22+n*3),Px('cookies','donuts')]}),
- d('cannon','Snow Cannon','One aims and fires the cannon, the rest dodge','solo','snow',26,{arena:1,mine:'Tap anywhere on the snow to fire at that spot',goal:out(.6,'knocked out')}),
- d('hide','Hide in the Gifts','Hide in a box. One player hunts for you','solo','shop',19,{goal:out(.5,'found')}),
- d('tug','Tug of Toys','Tap as fast as you can','solo','snow',15,{pay:1,goal:(s,o,n)=>[0,s,Math.floor(sum(o)/(n*.92))+1,'taps']}),
- d('breaker','Ice Breaker','One smashes the ice, the rest keep moving','solo','ice',22,{arena:1,goal:out(.6,'knocked out')}),
- d('conductor','Copy the Conductor','One plays a tune, the rest repeat it','solo','shop',30,{goal:(s,o,n)=>[1,sum(o),Math.ceil(n*8.4),'right notes']}),
- d('cups','Cup Shuffle','One shuffles the cups, the rest find the star','solo','shop',21,{goal:(s,o,n)=>[1,o.filter(x=>x>0).length,Math.ceil(n*.5),'picked right']}),
- d('watch','Cookie Watch','Hold to nibble. Stop before Santa looks','solo','room',26,{goal:(s,o,n)=>[1,sum(o),n*90,'bites'],cut:1}),
+ d('chase','Krampus Chase','Run! The longer you last, the more you win','solo','snow',22,{arena:1,soloAs:'krampus',mine:'Catch them! Every player you catch pays you'}),
+ d('alley','Snowball Alley','Dodge the snowballs. The longer you last, the more you win','solo','slope',26,{arena:1,cut:1,mine:'Tap to roll. Every player you hit pays you'}),
+ d('light','Midnight Snack','Grab cookies in the dark. The light costs you 2','solo','ice',28,{arena:1,mine:'Drag the light. Every player you catch pays you'}),
+ d('cannon','Snow Cannon','Dodge the snowballs. The longer you last, the more you win','solo','snow',26,{arena:1,mine:'Tap anywhere on the snow to fire. Every player you hit pays you'}),
+ d('hide','Hide in the Gifts','Pick a box and stay hidden','solo','shop',19,{mine:'Open 4 boxes. Every player you find pays you'}),
+ d('tug','Tug of Toys','Tap as fast as you can','solo','snow',15,{mine:'Tap as fast as you can. Every player you out tap pays you'}),
+ d('breaker','Ice Breaker','Keep moving. The longer you last, the more you win','solo','ice',22,{arena:1,mine:'Tap the ice to break it. Every player who falls pays you'}),
+ d('conductor','Copy the Conductor','Copy the tune. Every right note counts','solo','shop',30,{mine:'Play a tricky tune. Every note they miss pays you'}),
+ d('cups','Cup Shuffle','Follow the star and pick the right cup','solo','shop',21,{mine:'Tap two cups to swap them. Every wrong pick pays you'}),
+ d('watch','Cookie Watch','Hold to nibble. Stop before Santa looks','solo','room',26,{cut:1,mine:'Tap to look. Everyone you catch pays you'}),
  // only in Party Park. home is the board they belong to
 // the newest sixteen
  d('golf','Mini Golf','Pull back and let go to putt','ffa','snow',40,{bot:[19,6],park:1,home:'midway'}),
@@ -91,16 +110,16 @@ export const MGS=[
  d('bubble','Bubble Burst','Aim and let go. Match three to pop them','ffa','roof',34,{bot:[58,16],park:1,home:'toys'}),
 d('doodle','Doodle Duo','One draws, the other guesses. Then you swap','team','room',46,{tv:1,park:1,home:'manor'}),
  d('egg','Egg Toss','Hold, let go in the green, and your partner catches it','team','snow',34,{tv:1,park:1,home:'dino'}),
- d('mouth','Open Wide','Tap to throw. Feed the big mouth broccoli and keep the donuts away from it','solo','shop',30,{tv:1,park:1,home:'kitchen',mine:'Drag the mouth. Eat donuts, dodge the broccoli',goal:(s,o,n,t)=>[0,s,FULL(n,o,t),'donuts']}),
- d('mop','Mop Up','Everybody paints the floor. One player mops it up','solo','room',28,{arena:1,park:1,home:'manor',mine:'Drag to mop. Keep half of the floor clean',goal:s=>[0,s,50,'% clean']}),
+ d('mouth','Open Wide','Tap to throw. Get broccoli in the mouth and donuts past it','solo','shop',30,{tv:1,park:1,home:'kitchen',mine:'Drag the mouth. Eat donuts, dodge the broccoli'}),
+ d('mop','Mop Up','Paint the floor. Every spot in your color counts','solo','room',28,{arena:1,park:1,home:'manor',mine:'Drag to mop. The cleaner the floor, the more you win'}),
  d('coaster','Hands Up!','Hold to throw your hands up. Duck under the red bars','ffa','roof',26,{tv:1,park:1,home:'midway'}),
  d('plinko','Treasure Plinko','Tap to drop a ball. Aim for the gold','ffa','shop',24,{bot:[88,20],park:1,home:'pinball'}),
  d('flap','Wing It','Tap to flap through the masts','ffa','roof',27,{tv:1,park:1,home:'cove'}),
  d('row','Row Together','Take turns with your partner. Tap when it is your stroke','team','flume',22,{tv:1,park:1,home:'cove'}),
  d('pilot','Blind Captain','One steers, one sees the mines. Talk to each other!','team','flume',30,{park:1,home:'cove'}),
- d('kraken','Kraken Attack','One plays the Kraken, the rest stay out of reach','solo','flume',26,{arena:1,park:1,home:'cove',mine:'Swipe across the deck to slam a tentacle down',goal:out(.6,'knocked out')}),
+ d('kraken','Kraken Attack','Stay out of reach. The longer you last, the more you win','solo','flume',26,{arena:1,park:1,home:'cove',mine:'Swipe across the deck to slam a tentacle down. Every player you hit pays you'}),
  d('musical','Musical Chairs','Drag to move. When the music stops, grab a chair','ffa','ice',58,{arena:1,last:1,fmt:'s',park:1,home:'manor'}),
- d('crowd','Lost in the Crowd','Ring the bells without getting spotted','solo','snow',30,{arena:1,park:1,home:'manor',mine:'Tap the real players hiding in the crowd',goal:(s,o,n)=>[1,sum(o),BELLS(n),'bells']}),
+ d('crowd','Lost in the Crowd','Blend in and ring the bells. Every bell pays you','solo','snow',30,{arena:1,park:1,home:'manor',mine:'Tap the real players hiding in the crowd. Every one pays you'}),
  d('slice','Kitchen Chop','Swipe to slice the food. Never touch a bomb','ffa','shop',25,{bot:[46,11],park:1,home:'kitchen'}),
  d('trace','Cookie Cutter','Trace the shape. Slip and the cookie cracks','ffa','shop',28,{bot:[32,10],park:1,home:'kitchen'}),
  d('hoard','Let Sleeping Rex Lie','Tap to run with the gold before he wakes up','ffa','slope',30.4,{tv:1,park:1,home:'dino',img:'rex'}),
@@ -112,6 +131,6 @@ d('doodle','Doodle Duo','One draws, the other guesses. Then you swap','team','ro
 ];
 
 // the year round names
-const PK={chimney:['Barrel Drop','Tap to drop prizes into the barrels'],cookies:['Donut Stack','Tap to drop each donut on the stack'],snowfight:['Gumball Showdown'],thinice:['Falling Floor','Drag to move. The floor breaks behind you'],wrap:['Cotton Candy Spin','Twirl your finger to spin the cotton candy'],carol:['Midway Music'],elfsays:['DJ Says','Repeat the bells in order'],naughty:['Sneaky or Sweet'],catch:['Candy Catch','Slide the bucket. Avoid the crabs'],dash:['Foot Race','Tap left and right in turn'],popper:['Duck Pop','Tap the ducks. Never tap the ringmaster'],slalom:['Splash Slalom','Slide to steer through the flags',{bg:'flume'}],memory:['Prize Match'],cocoa:['Slushie Pour'],hook:['Claw Machine','Tap to launch the claw'],count:['Duck Parade','Count the ducks, not the raccoons'],sneak:['Sneak Past the Boss','Hold to sneak. Let go when he wakes'],icicles:['Ice Cream Drop'],juggle:['Beach Ball Juggle','Tap the beach balls to keep them up'],march:['Robot March'],ginger:['Snack Stand','Tap the snacks in the order shown'],toss:['Bucket Toss','Flick prizes into the buckets'],maze:['Hedge Maze','Drag to find your way to the tent'],piles:['Bigger Pile','Tap the side with more beach balls'],jump:['Cloud Hopper'],bumpers:['Bumper Tubes'],frost:['Slime Wipe','Rub the slime off the glass'],lucky:['Lucky Buckets','Pick a bucket and hope'],granny:['Bandit Mow-Down','Swipe to switch lanes, tap to jump. Catch the bandit'],stuck:['Ringmaster Is Stuck!'],fling:['Pie Fling','Flick pies at the raccoons, not the ducks'],sweater:['T Shirt Match','Tap the shirt that matches exactly'],launch:['Human Cannonball',null,{bg:'roof'}],oddone:['Odd One Out','Pick a prize. If someone else picks it, nobody gets it'],dig:['Beach Diggers','Dig up treasure. Numbers count the crabs nearby'],hotcake:['Time Bomb','Drag to move. Pass the bomb before it blows'],lights:['Neon Trails','Drag to move. Never touch a glowing trail'],hill:['King of the Ring','Drag to move. Stay on the ring, shove everyone else'],stampede:['Gumball Stampede'],hockey:['Beach Ball Hockey'],stomp:['Clown Shoe Stomp','One controls the shoe, the rest run for it',{mine:'Tap anywhere on the grass to stomp that spot'}],twirl:['Spinner Jump'],freezetag:['Freeze Tag'],heave:['Balloon Pull'],paint:['Paint the Lawn','Drag to cover the grass in your color'],wires:['Light the Sign'],tray:['Soda Balance'],grab:['Prize Grab','Carry prizes back to your ring'],roller:['Cotton Candy Roller'],hurdles:['Torch Relay','Tap to jump the barriers'],sorter:['Ball Sort'],quiz:['Trivia Time'],chase:['Ringmaster Chase','The ringmaster hunts. Everyone else runs',{soloAs:'ringmaster'}],alley:['Gumball Alley','One rolls giant gumballs, the rest dodge'],light:['Midnight Snack','Grab donuts in the dark. Stay out of the light'],cannon:['Gumball Cannon',null,{mine:'Tap anywhere on the grass to fire at that spot'}],hide:['Hide in the Prizes'],breaker:['Floor Breaker','One smashes the floor, the rest keep moving'],conductor:['Copy the DJ'],watch:['Donut Watch','Hold to nibble. Stop before you get caught']};
+const PK={chimney:['Barrel Drop','Tap to drop prizes into the barrels'],cookies:['Donut Stack','Tap to drop each donut on the stack'],snowfight:['Gumball Showdown'],thinice:['Falling Floor','Drag to move. The floor breaks behind you'],wrap:['Cotton Candy Spin','Twirl your finger to spin the cotton candy'],carol:['Midway Music'],elfsays:['DJ Says','Repeat the bells in order'],naughty:['Sneaky or Sweet'],catch:['Candy Catch','Slide the bucket. Avoid the crabs'],dash:['Foot Race','Tap left and right in turn'],popper:['Duck Pop','Tap the ducks. Never tap the ringmaster'],slalom:['Splash Slalom','Slide to steer through the flags',{bg:'flume'}],memory:['Prize Match'],cocoa:['Slushie Pour'],hook:['Claw Machine','Tap to launch the claw'],count:['Duck Parade','Count the ducks, not the raccoons'],sneak:['Sneak Past the Boss','Hold to sneak. Let go when he wakes'],icicles:['Ice Cream Drop'],juggle:['Beach Ball Juggle','Tap the beach balls to keep them up'],march:['Robot March'],ginger:['Snack Stand','Tap the snacks in the order shown'],toss:['Bucket Toss','Flick prizes into the buckets'],maze:['Hedge Maze','Drag to find your way to the tent'],piles:['Bigger Pile','Tap the side with more beach balls'],jump:['Cloud Hopper'],bumpers:['Bumper Tubes'],frost:['Slime Wipe','Rub the slime off the glass'],lucky:['Lucky Buckets','Pick a bucket and hope'],granny:['Bandit Mow-Down','Swipe to switch lanes, tap to jump. Catch the bandit'],stuck:['Ringmaster Is Stuck!'],fling:['Pie Fling','Flick pies at the raccoons, not the ducks'],sweater:['T Shirt Match','Tap the shirt that matches exactly'],launch:['Human Cannonball',null,{bg:'roof'}],oddone:['Odd One Out','Pick a prize. If someone else picks it, nobody gets it'],dig:['Beach Diggers','Dig up treasure. Numbers count the crabs nearby'],hotcake:['Time Bomb','Drag to move. Pass the bomb before it blows'],lights:['Neon Trails','Drag to move. Never touch a glowing trail'],hill:['King of the Ring','Drag to move. Stay on the ring, shove everyone else'],stampede:['Gumball Stampede'],hockey:['Beach Ball Hockey'],stomp:['Clown Shoe Stomp','Dodge the shoe. The longer you last, the more you win',{mine:'Tap anywhere on the grass to stomp. Every player you hit pays you'}],twirl:['Spinner Jump'],freezetag:['Freeze Tag'],heave:['Balloon Pull'],paint:['Paint the Lawn','Drag to cover the grass in your color'],wires:['Light the Sign'],tray:['Soda Balance'],grab:['Prize Grab','Carry prizes back to your ring'],roller:['Cotton Candy Roller'],hurdles:['Torch Relay','Tap to jump the barriers'],sorter:['Ball Sort'],quiz:['Trivia Time'],chase:['Ringmaster Chase',null,{soloAs:'ringmaster'}],alley:['Gumball Alley','Dodge the gumballs. The longer you last, the more you win'],light:['Midnight Snack','Grab donuts in the dark. The light costs you 2'],cannon:['Gumball Cannon','Dodge the gumballs. The longer you last, the more you win',{mine:'Tap anywhere on the grass to fire. Every player you hit pays you'}],hide:['Hide in the Prizes'],breaker:['Floor Breaker',null,{mine:'Tap the floor to break it. Every player who falls pays you'}],conductor:['Copy the DJ'],watch:['Donut Watch','Hold to nibble. Stop before you get caught']};
 const X0=MGS.map(m=>({...m}));
 onTheme(()=>MGS.forEach((m,i)=>{Object.assign(m,X0[i]);const k=TH.park&&PK[m.id];if(k){m.name=k[0];if(k[1])m.how=k[1];if(k[2])Object.assign(m,k[2]);}}));
