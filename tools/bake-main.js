@@ -33,3 +33,6 @@ import {FUNB,kid} from './park-fun.js';import {FUN} from '../src/names.js';
 window.fun=(sz,passes)=>{const c=document.createElement('canvas');c.width=sz*6;c.height=sz*4;const g=c.getContext('2d');FUN.forEach((n,i)=>{const o=FUNB[n](),h=G(o);h.rotation.y=['dart','ball','eclipse','magnet','bulbon','bulboff','flipper'].includes(n)?0:-.3;const r=['ball','boulder'].includes(n);g.drawImage(sprite(h,sz,sz,n==='flipper'?2.1:2.25,r?.95:n==='jackbox'?1.0:1.0,{el:r?.5:.34,passes}),(i%6)*sz,(i/6|0)*sz);});return c.toDataURL('image/png');};
 window.kidp=(sz,passes)=>{const h=G(kid());h.rotation.y=-.12;const c=sprite(h,sz,sz,4.5,.9,{el:.3,passes});return c.toDataURL('image/png');};
 import {cut} from './park-boards3.js';window.cutBridge=k=>{cut.on=k||'';return'x,';};
+
+// what the start screen's holograms are made from: a picture of a board, and then how high every spot of it is
+window.holoC=(k,p,s,hz)=>renderBoard(k,p,s,hz).toDataURL('image/png');window.holoH=()=>window.HZ.toDataURL('image/png');
