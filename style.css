@@ -257,3 +257,4 @@ label{display:block;font-size:15px;margin:0 0 6px;opacity:.9}
 @media(max-width:819px),(max-height:480px){.ing #mgsc{margin-right:0;grid-template-columns:repeat(4,minmax(0,1fr))}.ing .ms{min-width:0;gap:4px;padding-right:5px}.ing .ms:nth-child(n+5)>.sp,.ing .ms:has(~.ms:nth-child(5))>.sp{display:none}}
 @media(max-width:600px){.ing #warn{left:auto;right:62px;translate:none;max-width:calc(100vw - 206px)}}
 @media(max-width:380px){#chips{gap:3px}.chip{gap:3px;padding-right:4px}.chip .v{font-size:15px}.chip .v div{gap:1px}}
+#app:has(#over .ov) :is(#guess,#warn){display:none}
