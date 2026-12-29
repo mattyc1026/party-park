@@ -2,12 +2,12 @@
 // World units: x right, z toward the viewer, y up. Every board comes in two sizes: small (8 turns) and large (key ends in L).
 import {onTheme,P as pickTheme} from './theme.js';
 const LIST={xmas:[['north','North Pole Village'],['candy','Gingerbread Valley'],['ice','Frozen Palace'],['work',"Santa's Workshop"],['realm','Fire and Frost'],['xmas','Christmas Tree']],
- park:[['midway','Carnival Midway'],['cove','Pirate Cove'],['manor','Haunted Mansion'],['kitchen',"Giant's Kitchen"],['dino','Dino Valley'],['space','Space Tower']]};
+ park:[['midway','Carnival Midway'],['cove','Pirate Cove'],['manor','Haunted Mansion'],['kitchen',"Giant's Kitchen"],['dino','Dino Valley'],['space','Space Tower'],['pinball','Pinball Palace'],['temple','Lost Temple'],['toys','Toy Box']]};
 const NAMES=Object.fromEntries([...LIST.xmas,...LIST.park]);
 // the boards of the game being played, in the order the lobby shows them
 export const BOARDS=[];onTheme(()=>BOARDS.splice(0,BOARDS.length,...pickTheme(LIST.xmas,LIST.park)));
 // the same slot in the other game
-export const boardFor=id=>{if(BOARDS.some(b=>b[0]===id))return id;for(const k in LIST){const i=LIST[k].findIndex(b=>b[0]===id);if(i>=0)return BOARDS[i][0];}return BOARDS[0][0];};
+export const boardFor=id=>{if(BOARDS.some(b=>b[0]===id))return id;for(const k in LIST){const i=LIST[k].findIndex(b=>b[0]===id);if(i>=0)return BOARDS[i%BOARDS.length][0];}return BOARDS[0][0];};
 export const SCALE=1.42;
 const DEF={
  // tiers: each step is [where it starts (z), how high it lifts]. Paths ramp up it, the ground breaks into a cliff.
@@ -123,7 +123,43 @@ Object.assign(DEF,{
   spec:[['meat',-10,14.6],['meat',17.4,-7.8],['k',-17.9,8.4],['k',9.8,-12.8],['mini',-9.4,-13],['mini',16.4,-3.6],['wheel',17.4,.6],['caramel',-14.4,-10.4],['caramel',13.6,11.8],['shop',-16.8,5.2],['sleigh',3.4,-12.1],['thief',9.4,14.4],['globe',-18,-4.6],['shop',-3.6,14.9]],
   big:{spec:[['meat',-2.8,-12],['caramel',16.6,-9.6],['k',2.4,14.7],['mini',14.4,-11.8],['wheel',-16.6,2.8],['thief',-12.6,-12],['sleigh',-12.4,13.9],['meat',16.2,8.8],['k',-17,-6.4],['spin',6.6,-12.8]]}},
  // saucers circle the foot of the tower. Jump, climb to the star, and stay out of the black holes
- space:{kind:'xmas',closed:[],make:b=>DEF.xmas.make(b)}});
+ space:{kind:'xmas',closed:[],make:b=>DEF.xmas.make(b)},
+ // the whole board is a pinball machine. A giant steel ball rolls from the back to the front down one lane or two
+ pinball:{kind:'pin',closed:['skill','outl'],steps:[[-8.6,2.2]],lanes:[-14.4,-7.4,0,7.4,14.4],
+  paths:{
+   main:[[0,14.6],[5.4,13.4],[10.4,14.9],[15.6,13.4],[17.9,8.8],[17.6,3.2],[18,-2.4],[17.4,-7.8],[14.2,-12],[8.8,-14],[2.9,-12.6],[-2.9,-12.6],[-8.8,-14],[-14.2,-12],[-17.4,-7.8],[-18,-2.4],[-17.6,3.2],[-17.9,8.8],[-15.6,13.4],[-10.4,14.9],[-5.4,13.4]],
+   orbit:[[17.6,3.2],[12.8,4.6],[8.4,2],[4,4.2],[0,6.4],[-4,4.2],[-8.4,2],[-12.8,4.6],[-17.6,3.2]],
+   ramp:[[8.8,-14],[8.2,-9.6],[5,-6.2],[0,-4.2],[-5,-6.2],[-8.2,-9.6],[-8.8,-14]],
+   skill:[[5.4,13.4],[4.9,10.4],[1.4,9.2],[0,6.4]],
+   outl:[[-8.4,2],[-9.4,6.4],[-9,10.6],[-10.4,14.9]]},
+  slides:[[[12.2,-13],[12.6,4.6]],[[-12.2,-13],[-12.6,4.6]]],
+  spec:[['bump',8.4,2],['bump',-8.4,2],['bump',0,-4.2],['bump',18,-4.6],['bump',-17.6,6],['flip',7.6,14.2],['flip',-7.6,14.2],['plung',17.8,9.6],['plung',-15.6,-10.8],['targ',2.9,-12.6],['targ',-5.8,-13.4],['targ',17.7,.8],['targ',-17.8,.4],['k',5,-6.2],['k',-17.4,-6.4],['k',12.8,14.6],['mini',15.8,-10.6],['mini',-13,14.4],['thief',5.8,-13.4],['wheel',-17.6,9.6],['globe',0,6.4],['shop',16.6,12.4],['shop',-2.6,-12.7]],
+  big:{paths:{mid:[[0,-4.2],[-.6,-.6],[.4,2.8],[0,6.4]]},spec:[['bump',4.4,4],['bump',-14.2,-12],['plung',-17.9,3.4],['targ',12.4,4.8],['flip',17.6,-7.4],['k',-4.6,-6.2],['mini',-17.9,-3.2],['thief',-15.4,13.2],['wheel',10.2,-13.8],['globe',18,-1.6],['k',-8.4,-13.9],['gift',4,14.1]]}},
+ // two rope bridges over a canyon that wear out, and a golden idol waiting on top of the pyramid
+ temple:{kind:'temple',closed:['tomb','cave'],steps:[[-1.3,2.3]],plate:[0,-5.4,5.6,3.7,2.4],bridges:['rope','vines'],canyon:[2.6,2.5],out:[16.6,8.4],idol:[0,-3.4],stone:[2.4,-14],
+  paths:{
+   main:[[0,14.7],[-6.4,13.4],[-12.4,14.7],[-17,11.4],[-17.9,6],[-16.9,.6],[-18,-4.8],[-16,-10.4],[-10.4,-13.4],[-4,-12.4],[2.4,-14],[8.6,-12.8],[14,-13.7],[18,-9.4],[16.9,-4],[18,1.4],[16.6,7],[17.4,11.8],[11.6,14.5],[5.6,13.4]],
+   jungle:[[-17.9,6],[-12.6,7.7],[-7,8.5],[-1,7.5],[5,8.5],[11,7.5],[16.6,7]],
+   ruins:[[-18,-4.8],[-12,-6.4],[-6.6,-5.2],[-2.6,-3.4],[2.6,-3.4],[6.6,-5.2],[12,-6.4],[16.9,-4]],
+   rope:[[-7,8.5],[-6.6,4.8],[-6.4,1],[-6.4,-2.4],[-6.6,-5.2]],
+   vines:[[6.6,-5.2],[6.4,-2],[6,1.4],[5.6,5],[5,8.5]],
+   tomb:[[-10.4,-13.4],[-7.9,-10],[-6.6,-5.2]],
+   cave:[[11,7.5],[10.8,11],[11.6,14.5]]},
+  geys:[[[-12.6,7.7],[-12,-6.4]],[[14,7.2],[12,-6.4]]],
+  spec:[['totem',-17.5,3.4],['totem',17.4,-1.4],['dart',-9.6,14.3],['dart',14.6,-13.5],['urn',-16.6,-9],['urn',17,10],['caramel',-1,-12.8],['caramel',14.6,13.4],['k',-17.6,-3.4],['k',8.6,-12.8],['k',-3,8],['mini',-14.8,13.6],['mini',17.8,-7.4],['thief',-7,-13],['wheel',8.4,13.8],['globe',5,-13.4],['shop',-17.6,9],['shop',17.6,3.6]],
+  big:{paths:{falls:[[8.6,-12.8],[9.2,-9.6],[12,-6.4]]},spec:[['totem',-12.4,-12.6],['dart',-3.4,13.9],['urn',11.4,-13.2],['caramel',-17.9,7.4],['k',11,14.3],['mini',1.8,-13.8],['thief',17.8,.4],['wheel',-17.2,-6.6],['globe',7.8,8.1],['dart',-9.4,-6],['shop',17.4,-10.4]]}},
+ // a bedroom where the toys are awake. The back half is the bed, and the floor is not safe from the vacuum cleaner
+ toys:{kind:'toys',closed:['fort','crate'],steps:[[-3.6,3]],bed:-3.6,
+  paths:{
+   main:[[0,14.5],[6,15],[12,13.7],[17,11],[17.9,5.4],[15.4,.8],[17.7,-4.4],[17.4,-9.6],[13,-13.2],[7,-12.2],[1,-13.8],[-5,-12.4],[-11,-13.8],[-16.6,-11],[-17.9,-5.6],[-15.5,-.4],[-17.9,4.6],[-16.8,10.2],[-12,13.9],[-6,15]],
+   road:[[15.4,.8],[10.4,3],[5.4,1],[0,2.8],[-5.4,1],[-10.4,2.8],[-15.5,-.4]],
+   quilt:[[13,-13.2],[11.4,-9.2],[6.4,-7.4],[1.4,-8.8],[-4,-7.2],[-9.2,-8.8],[-11,-13.8]],
+   ladder:[[1.4,-8.8],[.8,-5.2],[-.4,-1.2],[0,2.8]],
+   fort:[[0,2.8],[-1.2,6.4],[-4,10],[-6,15]],
+   crate:[[6,15],[7,11],[6.6,6.4],[5.4,1]]},
+  slides:[[[-14.6,-12.4],[-12.8,1.6]],[[8.8,-8],[10.6,2.8]]],
+  spec:[['claw',9,14.6],['claw',-17.8,3.4],['claw',4.2,-12.8],['wind',17.6,8.4],['wind',-8,-13.2],['wind',-3,2],['crank',16.2,-1],['crank',-14.6,12.2],['crank',-1.2,-8],['army',-17.6,-7],['army',7.6,1.6],['cannon',14.4,12.6],['k',17.7,-7],['k',-9,14.6],['k',-2,-13.2],['mini',15.4,-11.6],['mini',-16,-1.6],['thief',10,-12.6],['wheel',-17.6,7.6],['globe',-13.6,-12.6],['shop',17.8,4.4],['shop',-16.9,-9.8],['sleigh',3,14.8]],
+  big:{paths:{rug:[[-10.4,2.8],[-11.4,6.6],[-12.6,10],[-12,13.9]]},spec:[['claw',17.5,-3.4],['wind',-5.6,1.2],['crank',12,13.6],['army',5.4,-7.6],['k',13.6,1.8],['mini',6.4,14.9],['thief',-17.9,.8],['cannon',-15,-11.8],['globe',14.6,-12.4],['wheel',-4,-7.4],['sleigh',-3.4,14.8]]}}});
 function cr(p0,p1,p2,p3,t){const a=t*t,b=a*t;return .5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*a+(-p0+3*p1-3*p2+p3)*b);}
 function sample(pts,closed){const out=[];const n=pts.length;const seg=closed?n:n-1;
   for(let i=0;i<seg;i++)for(let k=0;k<40;k++){const g=j=>closed?pts[(j+n)%n]:pts[Math.max(0,Math.min(n-1,j))];const t=k/40;
@@ -153,7 +189,7 @@ function make(key){
     N[from].next.push(ids[k][0]);ids[k].forEach((q,i)=>N[q].next.push(i+1<ids[k].length?ids[k][i+1]:to));B[k+'Out']=to;}
   if(id==='manor')for(const n of N)if(n.path==='main'&&Math.abs(n.x)<D.X+.3)n.y=Math.round(n.y/D.dy)*D.dy;
   B.START=ids.main[0];
-  const SL={},side=[...D.closed,...B.season,...B.season2];
+  const SL={},side=[...D.closed,...B.season,...B.season2,...(D.bridges||[])];
   if(exact)for(const k in D.T)D.T[k].split(' ').forEach((t,i)=>{N[ids[k][i]].t=t;});
   else{
     const spec=(big?(D.spec||[]).concat(D.big?.spec||[]):D.spec)||[],used=new Set([B.START]);const open=t=>N.filter(n=>!used.has(n.id)&&!side.includes(n.path)).map(n=>n.id);
@@ -170,7 +206,7 @@ function make(key){
   B.back=(n,k)=>{for(let i=0;i<k;i++){if(n===B.START&&kd==='xmas')return n;const p=pre[n]||[];n=p.find(q=>N[q].path===N[n].path)??p.find(q=>!wall(q,n))??p[0]??n;}return n;};
   B.fwd=(n,k)=>{for(let i=0;i<k;i++)n=N[n].next.find(m=>!wall(n,m))??N[n].next[0];return n;};
   if(exact)B.STARS=D.stars.map(([p,i])=>ids[p][i]);
-  else{B.STARS=[];for(const k in ids){let last=-9;ids[k].forEach((q,i)=>{if(N[q].t!=='g'||N[q].next.length>1||B.season.includes(k)||B.season2.includes(k)||(B.LINKS||[]).some(l=>l.a===q||l.b===q)||i-last<(k==='main'?5:3)||(k==='main'&&(i<4||i>ids[k].length-2)))return;if(B.STARS.some(s=>Math.hypot(N[s].x-N[q].x,N[s].z-N[q].z,N[s].y-N[q].y)<5))return;last=i;B.STARS.push(q);});}}
+  else{B.STARS=[];for(const k in ids){let last=-9;ids[k].forEach((q,i)=>{if(N[q].t!=='g'||N[q].next.length>1||B.season.includes(k)||B.season2.includes(k)||(D.bridges||[]).includes(k)||(B.LINKS||[]).some(l=>l.a===q||l.b===q)||i-last<(k==='main'?5:3)||(k==='main'&&(i<4||i>ids[k].length-2)))return;if(B.STARS.some(s=>Math.hypot(N[s].x-N[q].x,N[s].z-N[q].z,N[s].y-N[q].y)<5))return;last=i;B.STARS.push(q);});}}
   const ty=t=>N.filter(n=>n.t===t).map(n=>n.id);
   // places the moving events use
   if(kd==='north'){B.TRACK_Z=D.track*f;B.TRAINS=ty('train');B.CROSS=N.filter(n=>Math.abs(n.z-B.TRACK_Z)<1.75).map(n=>n.id);if(D.tree){B.LAKE=ids.lake;B.LAKE_OUT=near(6.5*f,14.8*f,ids.main);B.TREE=[D.tree[0]*f,D.tree[1]*f];B.TREE_Y=land(B.TREE[0],B.TREE[1]+2.5,.5);
@@ -182,6 +218,11 @@ function make(key){
   if(D.dy)B.floor=n=>Math.max(0,Math.min(D.F-1,Math.round(N[n].y/D.dy)));
   // where the tide or the lava washes people out to
   if(B.season.length){const w=D.swept||[4,14.7];B.FLOE=B.season.flatMap(k=>ids[k]);B.FLOE_OUT=near(w[0]*f,w[1]*f,ids.main);if(D.season2){B.FLOE2=B.season2.flatMap(k=>ids[k]);B.FLOE2_OUT=near(D.swept2[0]*f,D.swept2[1]*f,ids.main);}}
+  if(kd==='pin'){B.LANES=D.lanes.map(x=>x*f);B.lane=i=>N.filter(n=>n.id!==B.START&&Math.abs(n.x-B.LANES[i])<2.05*Math.min(f,1.2)).map(n=>n.id);B.foot=i=>near(B.LANES[i],15*f,ids.main.filter(q=>q!==B.START));B.up=d=>near(d*18*f,-3.4*f,ids.main);}
+  if(kd==='temple'){for(const k of D.bridges){const L=ids[k];N[L[L.length>>1]].t='gift';}B.BRIDGES=D.bridges.map(k=>({k,ids:ids[k],from:N.find(n=>n.next.includes(ids[k][0])).id}));B.WASH=near(D.out[0]*f,D.out[1]*f,ids.main);const M=ids.ruins.slice().sort((a,b)=>Math.abs(N[a].x)-Math.abs(N[b].x))[0];B.ALTAR=M;N[M].t='g';B.STARS=B.STARS.filter(q=>q!==M);B.STONE=near(D.stone[0]*f,D.stone[1]*f,ids.main);B.bridge=n=>B.BRIDGES.find(b=>b.ids.includes(n));B.wet=n=>{const z=N[n].z/f;return z>-2.6&&z<9.2;};}
+  // the part of the picture a bridge covers
+  if(kd==='temple')B.patch=k=>{const L=B.BRIDGES.find(b=>b.k===k).ids.map(n=>N[n]),x0=Math.min(...L.map(n=>n.px))-105,x1=Math.max(...L.map(n=>n.px))+105,y0=Math.min(...L.map(n=>n.py))-62,y1=Math.max(...L.map(n=>n.py))+62;return[x0,y0,x1-x0,y1-y0].map(Math.round);};
+  if(kd==='toys')B.onBed=n=>N[n].z<D.bed*f;
   if(D.rex)B.REX=near(D.rex[0]*f,D.rex[1]*f,ids.main);
   if(kd==='realm'){for(const n of N)n.rl=n.z/f<1.4?'i':'f';B.EDGE=1.4*f;}
   if(kd==='xmas'){B.TOP=ids.main.at(-1);B.RAIL=D.ring+2.9;B.WALL=-15.5;N[B.TOP].t='king';const L=ids.main;for(const q of L){const n=N[q];n.row=n.y<.4?-1:D.R.findIndex((_,k)=>Math.abs(n.y-D.y(k))<.7);if(n.row<0&&n.y>=.4)n.row=-2;}B.STARS=[B.TOP];
@@ -195,7 +236,7 @@ function make(key){
     // the space beside the train at an angle, if there is one
     B.hop=a=>{let b=null,d=gap*.75;for(const q of LOW){let e=Math.abs(nm(a-an(q)));e=Math.min(e,w-e);if(e<d){d=e;b=q;}}return b;};}
   // the picture: 47 px per unit, seen from 52 degrees up, cropped to fit the trail
-  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const NN=N.filter(n=>n.row!==-9),X=NN.map(n=>n.x*S),Y=NN.map(n=>n.z*sy-n.y*cy);const mx=kd==='work'?235:kd==='xmas'?300:195,mt=kd==='xmas'?500:id==='manor'?440:id==='dino'?600:kd==='work'?300:kd==='realm'?430:310,mb=kd==='xmas'?300:kd==='work'?230:175;
+  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const NN=N.filter(n=>n.row!==-9),X=NN.map(n=>n.x*S),Y=NN.map(n=>n.z*sy-n.y*cy);const mx=kd==='work'?235:kd==='xmas'?300:195,mt=kd==='xmas'?500:id==='manor'?440:id==='dino'?600:id==='pinball'?620:id==='temple'?520:id==='toys'?560:kd==='work'?300:kd==='realm'?430:310,mb=kd==='xmas'?300:kd==='work'?230:175;
   const x0=Math.min(...X)-mx,x1=Math.max(...X)+mx,y0=Math.min(...Y)-mt,y1=Math.max(...Y)+mb;const hw=Math.max(-x0,x1);const ev=q=>Math.round(q/20)*20;B.IMG={w:ev(kd==='work'?x1-x0:hw*2),h:ev(y1-y0),S,cx:Math.round(kd==='work'?-x0:ev(hw*2)/2),cy:Math.round(-y0),el};
   B.proj=(x,z,y=0)=>[B.IMG.cx+x*S,B.IMG.cy+z*sy-y*cy];
   for(const n of N){const p=B.proj(n.x,n.z,n.y+.32);n.px=p[0];n.py=p[1];}
@@ -203,7 +244,7 @@ function make(key){
 const cache={};export const getBoard=k=>cache[k]||(cache[k]=make(DEF[String(k).replace(/L$/,'')]?k:'north'));
 // the board in play. Everything that imports these sees the current one.
 export let B,NODES,IDS,START,GATES,STARS,IMG,gateAt,proj;
-let shut=[];export const setShut=l=>{shut=l||[];};
+let shut=[];export const setShut=l=>{shut=l||[];};export const isShut=p=>shut.includes(p);
 // can you step from a to b right now?
 export const canGo=(a,b,key)=>(key||!gateAt(a,b))&&!(shut.length&&NODES[a].path!==NODES[b].path&&shut.includes(NODES[b].path));
 export function setBoard(k){if(B&&B.key===(k||'midway'))return B;B=getBoard(k||'midway');({NODES,IDS,START,GATES,STARS,IMG,gateAt,proj}=B);return B;}

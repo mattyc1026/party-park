@@ -1,4 +1,4 @@
-import {ITEMS,BIG,CHARS,POSES} from './names.js';import {TH,rowOf as row,art} from './theme.js';
+import {ITEMS,BIG,CHARS,POSES,FUN} from './names.js';import {TH,rowOf as row,art} from './theme.js';
 export const CW=240,CH=250,IS=160,BW=360,BH=260;
 export const COLOR={reindeer:'#d98a4b',snowman:'#55b4ff',santa:'#ff4353',mrsclaus:'#ff9ecb',candycane:'#ff7f5e',elf:'#2fcf6d',gingerman:'#ffae34',gingerwoman:'#ff66c8',nutcracker:'#4a72ff',princess:'#a98bff',krampus:'#8b2f4a',frog:'#8a4be8',cat:'#ff9a3d',cactus:'#2fa65a',drake:'#ff5a3d',djbot:'#7f95c9',parrot:'#ff3148',mermaid:'#22c3bd',diva:'#ff5fc0',disco:'#9fb4ff',derby:'#7d2fd0',possum:'#d1255c',guac:'#a5cf2e',sloth:'#2f7bff',afro:'#e8b21a',flam:'#ff8b7a',ringmaster:'#c4122c'};
 export const CNAME={reindeer:'Reindeer',snowman:'Snowman',santa:'Santa',mrsclaus:'Mrs. Claus',candycane:'Candy Cane',elf:'Elf',gingerman:'Gingerbread Man',gingerwoman:'Gingerbread Woman',nutcracker:'Nutcracker',princess:'Ice Princess',frog:'Ribbert Croakus',cat:'Major Whiskers',cactus:'Prickly Pete',drake:'Sizzle Puff',djbot:'DJ Megabyte',parrot:'Peg Leg Polly',mermaid:'Coral Reefa',diva:'Donut Diva',disco:'Freddy Boogie',derby:'Bruisin’ Betty',possum:'Swoona Lisa',guac:'El Guaco Loco',sloth:'Slow Mo Joe',afro:'Afro Cadabra',flam:'Flamin’ Go Go'};
@@ -31,7 +31,7 @@ export function drawBig(g,n,x,y,w,flip){const i=BIG.indexOf(n),h=w*BH/BW;g.save(
 const el=(c)=>{const d=document.createElement('div');d.className=c;return d;};
 export function domChar(id,pose,h){const d=el('sp');setChar(d,id,pose,h);return d;}
 export function setChar(d,id,pose,h){const k=h/CH;d.style.cssText+=`;width:${CW*k}px;height:${h}px;background:url(${art(sheet())}) ${-col(id,pose)*CW*k}px ${-row(id)*h}px/${CW*4*k}px ${ROWS()*h}px no-repeat`;}
-export function domItem(n,s){const d=el('sp');const i=ITEMS.indexOf(n);d.style.cssText=`width:${s}px;height:${s}px;background:url(${art(goods())}) ${-(i%8)*s}px ${-(i/8|0)*s}px/${8*s}px ${Math.ceil(SLOTS()/8)*s}px no-repeat`;return d;}
+export function domItem(n,s){const d=el('sp'),f=FUN.indexOf(n);if(n==='kid'){d.style.cssText=`width:${s}px;height:${s}px;background:url(${art('kid.webp')}) 0 0/100% 100% no-repeat`;return d;}if(f>=0){d.style.cssText=`width:${s}px;height:${s}px;background:url(${art('fun.webp')}) ${-(f%6)*s}px ${-(f/6|0)*s}px/${6*s}px ${4*s}px no-repeat`;return d;}const i=ITEMS.indexOf(n);d.style.cssText=`width:${s}px;height:${s}px;background:url(${art(goods())}) ${-(i%8)*s}px ${-(i/8|0)*s}px/${8*s}px ${Math.ceil(SLOTS()/8)*s}px no-repeat`;return d;}
 export function domBig(n,w){const d=el('sp');const i=BIG.indexOf(n),h=w*BH/BW;d.style.cssText=`width:${w}px;height:${h}px;background:url(${art('big.webp')}) ${-i*w}px 0/${BIG.length*w}px ${h}px no-repeat`;return d;}
 
 // travelling frames of the Party Park characters: 0 to 5 are one stride, 6 is a second party pose, 7 a second way of standing.

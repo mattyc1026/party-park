@@ -99,6 +99,7 @@ function manor(key){const c=base(key,{},51),{S,lit}=c,D=B.D,FL=D.F,X=D.X,dy=D.dy
   for(const d of[-1,1]){const x=d*(X+(d<0?9.8:6.6));for(let k=0;k<FL;k++){const o=dead(1.9);o.position.set(x,-.5+(k?k*1.1:0),D.z(0)+3-k*3.4);S.add(o);}}
   return[S,{sun:[-.35,1,.75],sunC:'#cfc0ff',sunI:1.5,sky:'#b08aff',skyI:1.0,envI:.28,fill:.34,exp:.78,sat:1.18,soft:.07}];}
 function paper(a,b){return canvasTex(1024,256,g=>{g.fillStyle=a;g.fillRect(0,0,1024,256);for(let i=0;i<32;i+=2){g.fillStyle=b;g.fillRect(i*32,0,32,256);}g.fillStyle='rgba(255,220,150,.22)';for(let i=0;i<32;i++)for(let j=0;j<4;j++){g.save();g.translate(i*32+16,j*64+(i%2?32:0)+16);g.beginPath();g.moveTo(0,-12);g.quadraticCurveTo(9,-3,0,12);g.quadraticCurveTo(-9,-3,0,-12);g.fill();g.restore();}});}
-export const PARKB={midway,cove,manor,kitchen:k=>kitchen(k),dino:k=>dino(k),space:k=>space(k)};
+export const PARKB={midway,cove,manor,kitchen:k=>kitchen(k),dino:k=>dino(k),space:k=>space(k),pinball:k=>pinball(k),temple:k=>temple(k),toys:k=>toys3(k)};
+import {pinball,temple,toys3} from './park-boards3.js';
 import {kitchen,dino,space} from './park-boards2.js';
 export {base,standard,place,rock,bush,tree,COL};
