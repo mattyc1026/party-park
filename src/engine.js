@@ -325,9 +325,9 @@ function krampus(S,ev,r,p){const q=S.pl[p];q.kr++;const o=wpick(r,[['lose',30],[
   ev.push(e);}
 function startMg(S,ev,r,after){const n=S.order.length;let type='ffa';
   if(n>=3){const x=r();if(n%2===0&&n>=4)type=x<.52?'ffa':x<.78?'team':'solo';else type=x<.68?'ffa':'solo';}
-  let bag=S.bag[type];if(!bag||!bag.length){const L=MGS.filter(m=>m.type===type&&P(!m.park,!m.cut)),old=shuffle(r,L.filter(m=>!m.park).map(m=>m.id));bag=old;
-    // Party Park: the new games turn up every other time, starting with the ones that belong to this board
-    if(P(0,1)){const nw=L.filter(m=>m.park),own=shuffle(r,nw.filter(m=>m.home===B.id).map(m=>m.id)),rest=shuffle(r,nw.filter(m=>m.home!==B.id).map(m=>m.id)),q=own.concat(rest),o=[];while(q.length||old.length){if(q.length)o.push(q.shift());if(old.length)o.push(old.pop());}bag=o.reverse();}S.bag[type]=bag;}
+  let bag=S.bag[type];if(!bag||!bag.length){const L=MGS.filter(m=>m.type===type&&(m.sec==null?P(!m.park,!m.cut):m.sec<(S.sx||0))),old=shuffle(r,L.filter(m=>!m.park&&(m.sec==null||!P(0,1))).map(m=>m.id));bag=old;
+    // Party Park: the new games turn up every other time, starting with the ones that belong to this board. Secret ones are in there as soon as anybody playing has unlocked them
+    if(P(0,1)){const nw=L.filter(m=>m.park),own=shuffle(r,nw.filter(m=>m.home===B.id).map(m=>m.id)),rest=shuffle(r,nw.filter(m=>m.home!==B.id).map(m=>m.id)),sc=shuffle(r,L.filter(m=>m.sec!=null).map(m=>m.id)),q=[],o=[];for(let n=own.concat(rest);sc.length||n.length;){if(sc.length)q.push(sc.shift());if(n.length)q.push(n.shift());}while(q.length||old.length){if(q.length)o.push(q.shift());if(old.length)o.push(old.pop());}bag=o.reverse();}S.bag[type]=bag;}
   const id=bag.pop(),o=shuffle(r,S.order);S.mgn++;
   const mg={id,type,n:S.mgn,seed:Math.floor(r()*1e9),sides:null,solo:null};
   if(type==='team'){mg.sides=[];for(let i=0;i<n;i+=2)mg.sides.push([o[i],o[i+1]]);}

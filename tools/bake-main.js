@@ -40,3 +40,4 @@ import './arcade-art.js';
 import './outfits.js';
 import './shop-art.js';
 import './boss-art.js';
+import './secret-art.js';
