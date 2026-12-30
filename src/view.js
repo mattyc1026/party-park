@@ -116,7 +116,7 @@ export class View{
   cnt(p,n){const q=this.P[p];if(n==null){q.c?.remove();q.c=null;return;}if(!q.c)q.c=$('div','cnt',q.d);q.c.textContent=n;}
   async play(ev,S){this.cs=S;const f=this['e_'+ev.t];if(f)await f.call(this,ev,S);}
   // events
-  async e_intro(){this.look(IMG.w/2,IMG.h/2,this.min*1.02);const o=this.overlay();o.append(H('<img class="logo popin" src="'+art('logo.webp')+'" alt="">'),H(B.name,'tag'));sfx('win');await this.wait(2500);this.bye(o);}
+  async e_intro(e,S){this.look(IMG.w/2,IMG.h/2,this.min*1.02);const o=this.overlay();if(S.quest)o.append(H('Chapter '+S.quest,'tag'),H('<h1 class="gold popin">'+esc(B.name)+'</h1>'));else o.append(H('<img class="logo popin" src="'+art('logo.webp')+'" alt="">'),H(B.name,'tag'));sfx('win');await this.wait(2500);this.bye(o);}
   async e_order(e){const o=this.overlay();o.append(H('<h1>Turn Order</h1>'));const r=H('','res');o.append(r);for(let i=0;i<e.o.length;i++){const p=e.o[i],d=H(`<span class="x">${i+1}</span>`);d.append(avatar(this.pl[p].ch,44),H(esc(this.nm(p)),'n'));d.className='popin';r.append(d);sfx('tick');await this.wait(Math.min(420,2600/e.o.length));}await this.wait(1000);this.bye(o);}
   async e_round(e,S){this.banner(null,e.n===S.turns?'Final Turn!':'Turn '+e.n,'#7a3be0',1600);sfx('go');await this.wait(1600);}
   async e_turn(e){const v=this;v.lookAt(e.p,v.near);v.cur=e.p;v.hud();v.settle(v.P[e.p].node);v.banner(v.pl[e.p].ch,e.p===v.me()?'Your turn!':v.nm(e.p),COLOR[v.pl[e.p].ch],1500);sfx('card');await v.wait(1200);v.dice(e.p,v.pl[e.p].wd?2:1);await v.wait(250);}

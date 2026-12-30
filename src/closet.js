@@ -9,4 +9,6 @@ export const fitOf=(ft,ch)=>{const m=/^([a-z]+)([1-3])$/.exec(ft||'');return m&&
 // o: outfits owned, w: the one each character has on, i: how many of each item, u: the item taken into a game, until it is used up there
 export const tidyCloset=a=>{const c={o:{},w:{},i:{}};if(!a||typeof a!=='object')return c;for(const k in a.o||{}){const m=/^([a-z]+)([1-3])$/.exec(k);if(m&&OUTFITS[m[1]])c.o[k]=1;}for(const k in a.w||{})if(c.o[k+a.w[k]])c.w[k]=+a.w[k];for(const k in a.i||{})if(SPECIAL[k]&&a.i[k]>0)c.i[k]=Math.min(99,Math.floor(a.i[k]));if(a.u&&SPECIAL[a.u.k]&&a.u.g)c.u={k:a.u.k,g:a.u.g};if(SPECIAL[a.p]&&c.i[a.p])c.p=a.p;return c;};
 export const mergeCloset=(a,b)=>{a=tidyCloset(a);b=tidyCloset(b);const c={o:{...b.o,...a.o},w:{...b.w,...a.w},i:{...b.i}};for(const k in a.i)c.i[k]=Math.max(a.i[k],c.i[k]||0);if(a.u||b.u)c.u=a.u||b.u;if(a.p||b.p)c.p=a.p||b.p;return c;};
-export const spare=c=>Object.keys(c.o).length>0;
+// ---- story mode saves. c = {chapter: {l: hardest level beaten, m: which of its three stars}}, s = the story has begun
+export const tidyQ=a=>{const q={c:{},s:a?.s?1:0};for(let i=0;i<9;i++){const v=a?.c?.[i];if(v)q.c[i]={l:Math.max(0,Math.min(3,v.l|0)),m:(v.m|0)&7};}return q;};
+export const mergeQ=(a,b)=>{const q=tidyQ(a),z=tidyQ(b);q.s=q.s||z.s;for(const i in z.c){const o=q.c[i]||{l:0,m:0};q.c[i]={l:Math.max(o.l,z.c[i].l),m:o.m|z.c[i].m};}return q;};

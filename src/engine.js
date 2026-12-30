@@ -400,7 +400,7 @@ export function step(S,a,r){useBoard(S);const ev=P(0,1)||S.order.some(x=>S.pl[x]
       boardTurn(S,ev,r);begin(S,ev);return ev;}
     case 'bet':{if(a.a!=='bet'&&a.a!=='go')return null;const bets={};for(const x of S.order)bets[x]=S.pl[x].cpu?cpuBet(S,x,r):a.b?.[x]||0;S.bets=null;S.nx={k:'jackpot',bets};boardTurn(S,ev,r);begin(S,ev);return ev;}
     case 'final':{mine()?.over?.(S,ev);for(const[k,n,d]of BONUS){const mx=Math.max(...S.order.map(x=>S.pl[x][k]));if(mx<1)continue;const w=S.order.filter(x=>S.pl[x][k]===mx);for(const x of w)S.pl[x].st++;ev.push({t:'bonus',k,n,d,w,v:mx});}
-      endNow(S);S.ended=0;ev.push(...placing(S));return ev;}
+      endNow(S);S.ended=0;ev.push(...(S.quest?[{t:'end'}]:placing(S)));return ev;}
   }return null;}
 // ---- cards. Whatever an event did to each player is worked out from the state itself, so a card can never leave anything out
 // row: [player, tickets before, after, stars before, after, space before, after, items gained, items lost, stuck with]

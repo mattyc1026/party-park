@@ -25,7 +25,7 @@ export class Run{
   // computer skill: 1 easy, 2 medium, 3 hard
   lv(p){const q=this.players[p];return q.cpu?q.lv||2:2;}
   mine(p){return p===this.me||(this.host()&&this.bots().includes(p));}
-  resize(){const c=this,r=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.dpr=r;c.W=W;c.H=H;c.cv.width=W*r;c.cv.height=H*r;const port=H>W;const top=(port?Math.max(96,H*.13):Math.max(64,H*.1))+(+document.documentElement.dataset.push||0);const s=port?Math.min(W,H-top-40):Math.min(H-top,W*.8);c.k=s/1000;c.ox=(W-s)/2;c.oy=top+(port?(H-top-s)*.2:0);c.layout?.(c.ox,c.oy,s);}
+  resize(){const c=this,r=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.dpr=r;c.W=W;c.H=H;c.cv.width=W*r;c.cv.height=H*r;const port=H>W;const top=(port?Math.max(96,H*.13):Math.max(64,H*(c.def.id==='boss'?.155:.1)))+(+document.documentElement.dataset.push||0);const s=port?Math.min(W,H-top-40):Math.min(H-top,W*.8);c.k=s/1000;c.ox=(W-s)/2;c.oy=top+(port?(H-top-s)*(c.def.id==='boss'?.5:.2):0);c.layout?.(c.ox,c.oy,s);}
   pub(p,o){this.L[p]=Object.assign(this.L[p]||{},o);this.dirty.add(p);}
   emit(o){this.net.push('e/'+this.mg.n,o);}
   st(p){return this.L[p]||this.R[p]||{};}
