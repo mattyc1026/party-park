@@ -10,7 +10,7 @@ export const net={
   on(p,cb){const s=++id;subs[s]=cb;if(own?.b===base){const v=own.v[p]??null,k=JSON.stringify(v);subs[s]=w=>{if(JSON.stringify(w)!==k||subs[s].k){subs[s].k=1;cb(w);}};cb(v);}{const o={o:'on',p:P(p),s};live.set(s,o);if(ws.readyState===1)send(o);}return()=>{delete subs[s];live.delete(s);send({o:'off',s});};},
   onAdd(p,cb){const s=++id;adds[s]=cb;{const o={o:'add',p:P(p),s};live.set(s,o);if(ws.readyState===1)send(o);}return()=>{delete adds[s];live.delete(s);send({o:'off',s});};},
   tx:async(p,fn)=>{for(let k=0;k<8;k++){const c=await call({o:'get',p:P(p)});const n=fn(c===undefined?null:c);if(n===undefined)return false;if(await call({o:'cas',p:P(p),c,v:n}))return true;}return false;},
-  online(cb){oc.push(cb);if(ws&&ws.readyState===1)cb(true);return()=>{};},onDrop:p=>call({o:'drop',p:P(p)}),stamp:()=>({'.sv':1}),
+  online(cb){oc.push(cb);if(ws&&ws.readyState===1)cb(true);return()=>{};},onDrop:p=>call({o:'drop',p:P(p)}),stamp:()=>({'.sv':1}),app:()=>null,save:u=>call({o:'get',p:'users/'+u}),keep:(u,v)=>call({o:'upd',p:'users/'+u,v}),
   kicks:0,kick(){net.kicks++;net.mute=false;ws.onmessage=null;const c=ws.onclose;ws.onclose=null;ws.close();c?.();},
   _kill(){net.dead=true;ws.close();},_back(){net.dead=false;net.init();}
 };

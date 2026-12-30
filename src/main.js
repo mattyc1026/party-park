@@ -1,4 +1,4 @@
-import {net} from 'NET';
+import {net} from 'NET';import {CLIENT,inApp} from './signin.js';
 import {earnOf} from './mg/list.js';
 import {newGame,step,needs,cpu,endNow,placing,choices,dur,AUTO,ITEM,ahead,price,useBoard,targets,starAt,toStar,rollInfo,riding,typ,links} from './engine.js';
 import {B,NODES,IMG,gateAt,setBoard,boardKey,BOARDS,boardFor} from './board.js';
@@ -37,18 +37,38 @@ let wl;const wake=async()=>{try{if(!document.hidden&&G)wl=await navigator.wakeLo
 
 let G=null; // current room
 const home=$('home');
+// ---- signing in with Google is only for keeping progress. Everything can be played without it
+let acct=null,acc=null,accP=null;
+const loadAcc=()=>accP??=import('ACCOUNT').then(m=>{acc=m;m.start(net.app(),onUser);}).catch(()=>{accP=null;});
+// goes to the save as well as this device
+const keep=v=>{if(!acct?.p)return;Object.assign(acct.p,v);net.keep(acct.id,v).catch(()=>{});};
+async function onUser(u){if(!u){acct=null;store.set('cp_in','');acctUi();return;}if(acct?.id===u.id)return;const a=acct={id:u.id,p:null};let p;
+  // the database can take a moment to recognize someone who has only just signed in
+  for(let k=0;k<20&&acct===a;k++){try{p=await net.save(u.id);break;}catch{await new Promise(r=>setTimeout(r,400));}}if(acct!==a)return;if(p===undefined){acct=null;toast('Could not load your progress');acctUi();return;}
+  store.set('cp_in','1');if(p){a.p=p;if(p.n)store.set('cp_name',p.n);if(p.g&&p.g!==mine()){store.set('cp_game',p.g);if(!G)theme(p.g);}net.keep(u.id,{seen:net.now()}).catch(()=>{});}
+  else{a.p={};const n=store.get('cp_name')||u.n.trim().split(/\s+/)[0].slice(0,12)||'Player';store.set('cp_name',n);keep({n,g:mine(),at:net.now(),seen:net.now()});}
+  if(!G&&home.querySelector('.btns'))screenHome();else acctUi();}
+const G_ICON='<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
+function acctUi(){document.getElementById('acct')?.remove();if(G||!home.querySelector('.btns'))return;const b=document.createElement('button');b.id='acct';const p=acct?.p;
+  if(p){b.className='in';if(p.ch)b.append(avatar(inTheme(p.ch),34));else b.classList.add('nm');b.append(H(esc(p.n||'Player')));b.onclick=()=>{unlock();sfx('tap');screenAcct();};}
+  else if(store.get('cp_in')){b.className='in wt';b.append(H(esc(store.get('cp_name')||'')));}
+  else if(inApp()&&!CLIENT)return;
+  else{b.innerHTML=G_ICON+'<span>Sign in with Google</span>';b.onclick=signIn;setTimeout(()=>{if(!G)loadAcc();},900);}home.append(b);}
+async function signIn(){unlock();sfx('tap');const b=$('acct');if(!acc){b?.classList.add('wt');await loadAcc();b?.classList.remove('wt');if(!acc){toast('Could not connect. Check your internet.');return;}}
+  try{await acc.signIn();}catch(e){if(e?.code==='auth/popup-blocked')toast('Your browser blocked the Google window');else if(!/closed-by-user|cancelled-popup|user-cancelled/.test(e?.code||'')){console.error(e);toast('Could not sign in');}}}
+function screenAcct(){const p=acct?.p;if(!p)return screenHome();home.innerHTML='';const s=H('','panel ac');if(p.ch)s.append(domChar(inTheme(p.ch),'win',150));s.append(H('<h2>'+esc(p.n||'')+'</h2>'),btn('Sign Out','',async()=>{store.set('cp_in','');await acc.leave().catch(()=>{});screenHome();}),btn('Done','g',screenHome));home.append(s);}
 let tries=0;function screenHome(){tries++;G?.leave();document.documentElement.dataset.bd=TH.park?'midway':'xmas';G=null;document.body.className='';$('hud').hidden=$('board').hidden=$('mg').hidden=pb.hidden=true;$('pz').hidden=true;$('over').innerHTML=$('prompt').innerHTML='';home.hidden=false;home.innerHTML='';music(false,'-');showMu(false);theme(mine());
-  home.append(H('<img class="logo" src="'+art('logo.webp')+'" alt="'+TH.name+'">'));const b=H('','btns');b.append(btn('Create Game','',()=>form('create')),btn('Join Game','g',()=>form('join')),btn('TV Screen','b',()=>form('tv')),btn('Settings','q',screenSet));home.append(b);ready();
+  home.append(H('<img class="logo" src="'+art('logo.webp')+'" alt="'+TH.name+'">'));const b=H('','btns');b.append(btn('Create Game','',()=>form('create')),btn('Join Game','g',()=>form('join')),btn('TV Screen','b',()=>form('tv')),btn('Settings','q',screenSet));home.append(b);ready();acctUi();
   const r=ss.get('cp_room');if(r){const x=btn('Rejoin '+r,'y',()=>enter(r,ss.get('cp_tv')==='1'));b.prepend(x);}}
 // both games, side by side
 const games=(on,f)=>{const g=H('','games');for(const[k,d,n]of[['park','p/','Party Park'],['xmas','a/','Christmas Party']]){const e=H(`<img src="${d}logo.webp" alt=""><span>${n}</span>`,k===on?'on':'');e.setAttribute('role','button');e.onclick=()=>{unlock();sfx('tap');f(k);};g.append(e);}return g;};
-function screenSet(){home.innerHTML='';const p=H('','panel');p.append(H('<h2 style="text-align:center">Settings</h2>'));const l=H('<label>Game</label>');l.append(games(mine(),k=>{store.set('cp_game',k);theme(k);screenSet();}));p.append(l,btn('Done','g',screenHome));home.append(p);}
+function screenSet(){home.innerHTML='';const p=H('','panel');p.append(H('<h2 style="text-align:center">Settings</h2>'));const l=H('<label>Game</label>');l.append(games(mine(),k=>{store.set('cp_game',k);keep({g:k});theme(k);screenSet();}));p.append(l,btn('Done','g',screenHome));home.append(p);}
 // The tapped button says what is happening whenever getting into a game takes more than a moment
 const loading=(b,t)=>{const h=b.innerHTML,T=[setTimeout(()=>{b.classList.add('ld');b.innerHTML='<i></i>'+t;},250),setTimeout(()=>{if(b.isConnected)lost();},12000)];return ok=>{clearTimeout(T[1]);if(ok)return;clearTimeout(T[0]);b.classList.remove('ld');b.innerHTML=h;};};
 function form(k){if(k!=='join')ready();home.innerHTML='';home.append(H('<img class="logo" style="width:min(46vw,28vh,240px)" src="'+art('logo.webp')+'" alt="">'));const p=H('','panel');p.style.marginTop='14px';let nm,cd;const field=(l,o)=>{const d=H(`<label>${l}</label>`),i=document.createElement('input');Object.assign(i,o);i.setAttribute('aria-label',l);i.autocomplete='off';d.append(i);p.append(d);return i;};
   if(k!=='tv'){nm=field('Name',{maxLength:12,value:store.get('cp_name')||''});}
   if(k!=='create'){cd=field('Room code',{maxLength:4,value:(Q.get('room')||'').toUpperCase()});cd.style.textTransform='uppercase';cd.style.letterSpacing='8px';cd.setAttribute('autocapitalize','characters');}
-  let busy=false;const go=async(c,e)=>{if(busy)return;const b=e.currentTarget;if(nm){const v=nm.value.trim();if(!v){toast('Enter your name');nm.focus();return;}store.set('cp_name',v);}
+  let busy=false;const go=async(c,e)=>{if(busy)return;const b=e.currentTarget;if(nm){const v=nm.value.trim();if(!v){toast('Enter your name');nm.focus();return;}store.set('cp_name',v);if(v!==acct?.p?.n)keep({n:v});}
     if(c!=='new'){c=cd.value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){toast('Enter the 4 letter code');cd.focus();return;}}busy=true;document.activeElement?.blur();const end=loading(b,k==='create'?'Creating game...':k==='join'?'Joining game...':'Loading...');let ok;try{ok=c==='new'?await create(k==='tv'):await enter(c,k==='tv',p);}catch(e){lost(e);}end(ok);busy=!!ok;};
   if(k==='create')p.append(btn('Create','',e=>go('new',e)));if(k==='join')p.append(btn('Join','g',e=>go('',e)));if(k==='tv')p.append(btn('Show on This Screen','b',e=>go('',e)),btn('Start a New Room','',e=>go('new',e)));p.append(btn('Back','q',screenHome));home.append(p);}
 // An answer from the server. If the connection has gone quiet (the phone slept, or changed networks) a new one is opened
@@ -61,10 +81,12 @@ const ready=()=>{if(!spare||Date.now()-spare.t>3e4)reserve().catch(()=>{});};
 document.addEventListener('visibilitychange',()=>{if(document.hidden||G)return;if(!up)net.kick();reserve().catch(()=>{});});
 const open=(c,tv,keep)=>{ss.set('cp_room',c);ss.set('cp_tv',tv?'1':'0');if(keep?.isConnected)keep.inert=true;else home.innerHTML='';G=new Room(c,tv);wake();return true;};
 const lost=e=>{if(e)console.error(e);toast('Could not connect. Check your internet.');};
+// a signed in player starts as the character they had last time, unless someone else has it
+const favorite=L=>{const c=acct?.p?.ch&&inTheme(acct.p.ch);return L.includes(c)?c:L[Math.floor(Math.random()*L.length)];};
 async function create(tv){const n=tries;while(!spare)await reserve();if(n!==tries)return;const c=spare.c,at=net.now();spare=null;net.room(c);
-  net.set('',{meta:tv?{at}:{at,h:me},set:{t:10,th:mine()},...(tv?{}:{p:{[me]:{n:store.get('cp_name')||'Player',ch:CHARS[Math.floor(Math.random()*CHARS.length)],j:at}}})}).catch(lost);return open(c,tv);}
+  net.set('',{meta:tv?{at}:{at,h:me},set:{t:10,th:mine()},...(tv?{}:{p:{[me]:{n:store.get('cp_name')||'Player',ch:favorite(CHARS),j:at}}})}).catch(lost);return open(c,tv);}
 async function enter(c,tv,keep){const n=tries;net.room(c);const[m,s,g,P]=await hear(()=>Promise.all(['meta','set','g','p'].map(k=>net.get(k))));if(n!==tries)return;if(!m){toast('No room with that code');ss.set('cp_room',null);return;}theme(s?.th||'xmas');
-  if(!tv){const ps=P||{};if(g&&!JSON.parse(g.s).pl[me]){toast('That game already started');return;}if(!ps[me]){if(!g&&Object.keys(ps).length>=8){toast('That room is full');return;}const used=Object.values(ps).map(p=>inTheme(p.ch));const free=CHARS.filter(x=>!used.includes(x));net.set('p/'+me,{n:store.get('cp_name')||'Player',ch:free[Math.floor(Math.random()*free.length)],j:net.now()}).catch(lost);}if(!m.h)net.tx('meta/h',h=>h?undefined:me).catch(()=>{});}
+  if(!tv){const ps=P||{};if(g&&!JSON.parse(g.s).pl[me]){toast('That game already started');return;}if(!ps[me]){if(!g&&Object.keys(ps).length>=8){toast('That room is full');return;}const used=Object.values(ps).map(p=>inTheme(p.ch));const free=CHARS.filter(x=>!used.includes(x));net.set('p/'+me,{n:store.get('cp_name')||'Player',ch:favorite(free),j:net.now()}).catch(lost);}if(!m.h)net.tx('meta/h',h=>h?undefined:me).catch(()=>{});}
   return open(c,tv,keep);}
 
 // how long everyone gets to bet on the Jackpot
@@ -126,7 +148,7 @@ class Room{
   // lobby
   lobby(){const r=this;if(r.S||r.gone||!r.gotP||r.hush)return;if(r.hl?.hold&&r.hl.cv.isConnected){r.late=1;return;}const y=home.scrollTop;$('hud').hidden=$('board').hidden=$('mg').hidden=true;home.hidden=false;const L=r.leader()===r.me&&r.me,ps=Object.keys(r.ps).sort((a,b)=>r.ps[a].j-r.ps[b].j);const w=H('','lob');
     w.append(H(`<span>${r.tv?'Join on your phone at <b style="font:inherit;letter-spacing:0;margin:0;font-size:22px">'+(location.host+location.pathname).replace(/\/(index\.html)?$/,'')+'</b>':'Room code'}</span><b>${r.c}</b>`,'code'));
-    if(r.me&&r.ps[r.me]){const mine=r.ps[r.me];const p=H('','panel');p.append(H(CNAME[mine.ch],'cname'));const g=H('','chars');for(const ch of shelf()){const by=ps.find(x=>r.ps[x].ch===ch);const d=H('','c'+(by===r.me?' me':by?' tk':''));d.append(domChar(ch,by===r.me?'win':'idle',Math.min(92,innerWidth*.185)));d.onclick=()=>{unlock();if(by){if(by!==r.me)toast(r.ps[by].n+' has '+CNAME[ch]);else r.toHolo();return;}sfx('good');net.set('p/'+r.me+'/ch',ch);r.toHolo();};g.append(d);}p.append(g);w.append(p);if(!L)w.append(r.holo());else r.unholo();}
+    if(r.me&&r.ps[r.me]){const mine=r.ps[r.me];const p=H('','panel');p.append(H(CNAME[mine.ch],'cname'));const g=H('','chars');for(const ch of shelf()){const by=ps.find(x=>r.ps[x].ch===ch);const d=H('','c'+(by===r.me?' me':by?' tk':''));d.append(domChar(ch,by===r.me?'win':'idle',Math.min(92,innerWidth*.185)));d.onclick=()=>{unlock();if(by){if(by!==r.me)toast(r.ps[by].n+' has '+CNAME[ch]);else r.toHolo();return;}sfx('good');net.set('p/'+r.me+'/ch',ch);keep({ch});r.toHolo();};g.append(d);}p.append(g);w.append(p);if(!L)w.append(r.holo());else r.unholo();}
     const p=H('','panel');const s=H('','seats');for(const x of ps){const q=r.ps[x];if(L&&q.cpu)continue;const d=H('','seat'+(q.cpu?' cp':''));const nm=H('<span>'+esc(q.n)+'</span>','n');d.append(avatar(q.ch,40),nm);if(!q.cpu&&!r.on[x])d.style.opacity=.5;if(L&&x!==r.me)d.append(btn('×','q',()=>net.remove('p/'+x)));s.append(d);}p.append(s);
     if(L){{const l=H('<label>Game</label>'),g=H('','seg');for(const[k,n]of[['park','Party Park'],['xmas','Christmas']])g.append(btn(n,TH.id===k?'on':'',()=>{if(TH.id!==k)net.update('set',{th:k});}));l.append(g);p.append(l);}p.append(r.bots(ps));
       const sg=H('','seg');for(const t of[8,10,15,20,30]){const b=btn(t,r.set.t===t?'on':'',()=>net.set('set/t',t));sg.append(b);}const tl=H('<label>Turns</label>');tl.append(sg);p.append(r.picker(true),tl);const st=btn('Start Game','g',()=>r.start());st.style.fontSize='28px';st.disabled=ps.length<2;p.append(st);}
@@ -283,5 +305,6 @@ function screenAdd(k){home.hidden=false;home.innerHTML='';home.append(H('<img cl
   else p.append(btn('Install App','g',async e=>{const b=e.currentTarget;b.disabled=true;for(let i=0;i<15&&!ask;i++)await new Promise(r=>setTimeout(r,100));if(!ask){screenAdd('menu');return;}const q=ask;ask=null;try{q.prompt();const c=await q.userChoice;if(c.outcome==='accepted'){screenAdd('done');return;}}catch{}b.disabled=false;}),play());
   home.append(p);}
 if(adding&&DROID){addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(home.querySelector('.steps'))screenAdd();});addEventListener('appinstalled',()=>{if(home.querySelector('.add'))screenAdd('done');});}
-if(adding)screenAdd();else screenHome();const rr=adding?null:ss.get('cp_room');if(rr)enter(rr,ss.get('cp_tv')==='1').catch(()=>{});else if(Q.get('room'))form('join');
+{const h=new URLSearchParams(location.hash.slice(1));if(h.get('state')&&(h.get('id_token')||h.get('error'))){history.replaceState(null,'',location.pathname+location.search);loadAcc().then(()=>acc.finish(h)).catch(e=>{console.error(e);toast('Could not sign in');});}}
+if(store.get('cp_in'))loadAcc();if(adding)screenAdd();else screenHome();const rr=adding?null:ss.get('cp_room');if(rr)enter(rr,ss.get('cp_tv')==='1').catch(()=>{});else if(Q.get('room'))form('join');
 if(typeof TEST!=='undefined'&&TEST)window.CP={earnOf,get chars(){return CHARS;},theme,TH,dur,View,step,cpu,needs,newGame,typ,links,targets,starAt,toStar,rollInfo,useBoard,DUR:dur,choices,load,placing,riding,get B(){return B;},get NODES(){return NODES;},setBoard,get G(){return G;},net,DEF,Run,enter,create};

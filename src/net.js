@@ -1,11 +1,11 @@
 // Room sync. One small interface; Firebase in the real app, a local relay in tests.
 import {initializeApp} from 'firebase/app';
 import {getDatabase,ref,set,update,push,remove,get,onValue,onChildAdded,onDisconnect,runTransaction,serverTimestamp,goOffline,goOnline,forceWebSockets} from 'firebase/database';
-let db,offs=0,base='';
+let app,db,offs=0,base='';
 const R=p=>ref(db,base+(p?'/'+p:''));
 export const net={
   // without this a dropped connection comes back on a much slower kind
-  init(){forceWebSockets();const app=initializeApp({databaseURL:'https://christmas-party-9c553-default-rtdb.firebaseio.com'});db=getDatabase(app);onValue(ref(db,'.info/serverTimeOffset'),s=>{offs=s.val()||0;});},
+  init(){forceWebSockets();app=initializeApp({apiKey:'AIzaSyBkuzir4NYA1nZ6WFcVPhQh4O23IB9kbm0',authDomain:'christmas-party-9c553.firebaseapp.com',projectId:'christmas-party-9c553',appId:'1:610354427903:web:a14dadbbb73724ecf259ca',databaseURL:'https://christmas-party-9c553-default-rtdb.firebaseio.com'});db=getDatabase(app);onValue(ref(db,'.info/serverTimeOffset'),s=>{offs=s.val()||0;});},
   now:()=>Date.now()+offs,
   room(c){base='rooms/'+c;},
   set:(p,v)=>set(R(p),v),update:(p,v)=>update(R(p),v),push:(p,v)=>push(R(p),v),remove:p=>remove(R(p)),
@@ -19,4 +19,6 @@ export const net={
   // drops a connection that has gone quiet and opens a new one
   kick(){goOffline(db);goOnline(db);},
   stamp:()=>serverTimestamp(),
+  // what a signed in player has saved. Only they can read or change it
+  app:()=>app,save:async u=>(await get(ref(db,'users/'+u))).val(),keep:(u,v)=>update(ref(db,'users/'+u),v),
 };
