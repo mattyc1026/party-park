@@ -86,7 +86,7 @@ function fair(n,l,b,m){tone(N(n),nt,l*b*.95+.08,'square',.1,null,mus);tone(N(n),
   for(let q=Math.ceil(bt-1e-6);q<bt+l-1e-6;q++){const t=nt+(q-bt)*b,k=(q%m+m)%m;if(k===0){tone(N(n%12+36+(n%12>7?0:12)),t,b*.9,'triangle',.5,null,mus);tone(110,t,.12,'sine',.55,45,mus);}else{tone(N(n%12+60),t,.09,'square',.05,null,mus);noise(t,.05,.16,6500,1.2,mus);}}bt+=l;}
 // Each park board has its own theme, written for it (tools/music). One long recording that loops without a seam: the file
 // carries a little extra on both ends, so the loop points only have to be the right distance apart
-const LONG={midway:200*60/140,cove:456*60/352,manor:176*60/118,kitchen:208*60/164,dino:176*60/116,space:176*60/122,pinball:200*60/124,temple:176*60/116,toys:200*60/126},EDGE=.3;
+const LONG={midway:200*60/140,cove:456*60/352,manor:176*60/118,kitchen:208*60/164,dino:176*60/116,space:176*60/122,pinball:200*60/124,temple:176*60/116,toys:200*60/126,arcade:200*60/132},EDGE=.3;
 let bd=null,buf=null,got='',src=null,sg=null,pos=0,t0=0,bad=0,busy='';
 async function fetchSong(id){if(nomus||busy===id||got===id)return;busy=id;try{const r=await fetch(`p/music_${id}.mp3?v=1`);if(!r.ok)throw 0;const a=await r.arrayBuffer();let b;try{b=await new OfflineAudioContext(2,1,32000).decodeAudioData(a.slice(0));}catch{b=await ac.decodeAudioData(a);}
   if(bd===id){buf=b;got=id;pos=0;bad=0;}}catch{bad++;}finally{if(busy===id)busy='';}if(bd===id)sync();}

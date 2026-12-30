@@ -1,0 +1,14 @@
+// a picture of every minigame for the arcade machines: plays each one with computers for a few seconds and keeps the frame (needs the test build and tools/serve.mjs)
+import {chromium} from 'playwright-core';import fs from 'fs';import {FLOORS} from '../src/tower.js';
+const only=process.argv[2]?.split(',').filter(Boolean),out=process.argv[3]||'/tmp/arc/shots';fs.mkdirSync(out,{recursive:true});const WHEN={quiz:9,musical:9,memory:12,spot:9,count:7,auction:8,crowd:9,conductor:10,cups:8,clock:7,oddone:7,doodle:20,trace:9,colors:9,golf:7,plinko:9,fish:10};
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),c=await b.newContext({viewport:{width:640,height:760}}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8125/?u=shots');await p.waitForSelector('.btns');
+await p.evaluate(()=>{document.getElementById('home').hidden=true;document.getElementById('mg').hidden=false;});
+for(const id of FLOORS.flatMap(f=>f.g)){if(only?.length&&!only.includes(id))continue;const t=process.argv[4]?+process.argv[4]:WHEN[id]||5.5;
+ const d=await p.evaluate(async([id,T])=>{const d=CP.DEF[id],order=['me','b1','b2','b3'],ch=[['cat','cactus','diva','djbot'],['drake','mermaid','guac','disco'],['frog','derby','parrot','sloth']][id.length%3].map(x=>CP.chars.includes(x)?x:CP.chars[0]);
+  const players=Object.fromEntries(order.map((p,i)=>[p,{ch:ch[i],n:p,cpu:i>0,lv:3}])),s='b1',mg={id,type:d.type,n:1,seed:77,sides:d.type==='team'?[['me','b1'],['b2','b3']]:d.type==='solo'?[[s],['me','b2','b3']]:null,solo:d.type==='solo'?s:null};
+  const im=async src=>{const i=new Image();i.src=src;await i.decode().catch(()=>{});return i;};const bg=await im('p/bg_'+d.bg+'.webp');if(d.img)await CP.load(d.img,'p/'+d.img+'.webp');for(const x of ch)await CP.walk?.(x);
+  let evs,off=0;const q=[],base=performance.now(),net={now:()=>base+off,on(){return()=>{};},onAdd(_,cb){evs=cb;return()=>{};},push(_,v){q.push(v);},update(){},set(){}};const cv=document.getElementById('cv');
+  const r=new CP.Run({mg,def:d,players,order,me:'me',host:()=>true,bots:()=>order.slice(1),at:base,net,cv,hud:{count(){},time(){},scores(){}},onDone(){}});cancelAnimationFrame(r.raf);clearInterval(r.iv);let n=0;while(off<T*1000&&!r.done){n++;off+=33.33;r.last=performance.now()-33.33;r.frame(performance.now());cancelAnimationFrame(r.raf);while(q.length)evs(q.shift());if(n%20===0)await 0;}
+  r.pops.length=0;r.frame(performance.now());const o=document.createElement('canvas');o.width=o.height=400;const g=o.getContext('2d');if(bg.naturalWidth)g.drawImage(bg,0,0,400,400);g.drawImage(cv,r.ox*r.dpr,r.oy*r.dpr,1000*r.k*r.dpr,1000*r.k*r.dpr,0,0,400,400);r.stop();return o.toDataURL('image/png');},[id,t]);
+ fs.writeFileSync(`${out}/${id}.png`,Buffer.from(d.split(',')[1],'base64'));}
+await b.close();
