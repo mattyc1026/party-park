@@ -44,13 +44,15 @@ let acct=null,acc=null,accP=null;
 const loadAcc=()=>accP??=import('ACCOUNT').then(m=>{acc=m;m.start(net.app(),onUser);}).catch(()=>{accP=null;});
 // goes to the save as well as this device
 const keep=v=>{if(!acct?.p)return;Object.assign(acct.p,v);net.keep(acct.id,v).catch(()=>{});};
-async function onUser(u){if(!u){acct=null;store.set('cp_in','');acctUi();return;}if(acct?.id===u.id)return;const a=acct={id:u.id,p:null};let p;
+async function onUser(u){if(!u){acct=null;store.set('cp_in','');acctUi();return;}if(acct?.id===u.id)return;const a=acct={id:u.id,p:null},gn=(u.n||'').trim().split(/\s+/)[0].slice(0,12);let p;
   // the database can take a moment to recognize someone who has only just signed in
   for(let k=0;k<20&&acct===a;k++){try{p=await net.save(u.id);break;}catch{await new Promise(r=>setTimeout(r,400));}}if(acct!==a)return;if(p===undefined){acct=null;toast('Could not load your progress');acctUi();return;}
   // arcade progress from before signing in joins the account's, whichever is further along on each machine
   const loc=arLocal(),guest=loc&&!loc.o?loc:null,cl0=clLocal(),bag=cl0&&!cl0.by?cl0:null,qu0=quLocal(),tale=qu0&&!qu0.by?qu0:null;if(p&&tale){p.qu=mergeQ(p.qu,tale);net.keep(u.id,{qu:p.qu}).catch(()=>{});}store.set('cp_in','1');if(p&&bag){p.cl=mergeCloset(p.cl,bag);net.keep(u.id,{cl:p.cl}).catch(()=>{});}if(p&&guest){p.ar=merge(p.ar,guest);if(p.ar)net.keep(u.id,{ar:p.ar}).catch(()=>{});}
+  // a name typed on this device while trying the game out is not who somebody is: Google's first name goes in its place
+  if(p&&gn&&/^test\d*$/i.test((p.n||'').trim())){p.n=gn;net.keep(u.id,{n:gn}).catch(()=>{});}
   if(p){a.p=p;if(p.n)store.set('cp_name',p.n);if(p.g&&p.g!==mine()){store.set('cp_game',p.g);if(!G)theme(p.g);}net.keep(u.id,{seen:net.now()}).catch(()=>{});}
-  else{a.p={...(guest?{ar:guest}:{}),...(bag?{cl:tidyCloset(bag)}:{}),...(tale?{qu:tidyQ(tale)}:{})};const n=store.get('cp_name')||u.n.trim().split(/\s+/)[0].slice(0,12)||'Player';store.set('cp_name',n);keep({n,g:mine(),at:net.now(),seen:net.now(),...(guest?{ar:guest}:{}),...(bag?{cl:a.p.cl}:{}),...(tale?{qu:a.p.qu}:{})});}
+  else{a.p={...(guest?{ar:guest}:{}),...(bag?{cl:tidyCloset(bag)}:{}),...(tale?{qu:tidyQ(tale)}:{})};const n=gn||store.get('cp_name')||'Player';store.set('cp_name',n);keep({n,g:mine(),at:net.now(),seen:net.now(),...(guest?{ar:guest}:{}),...(bag?{cl:a.p.cl}:{}),...(tale?{qu:a.p.qu}:{})});}
   if(a.p.ar)store.set('cp_ar',JSON.stringify({...a.p.ar,o:u.id}));if(a.p.cl)store.set('cp_cl',JSON.stringify({...a.p.cl,by:u.id}));if(a.p.qu)store.set('cp_qu',JSON.stringify({...a.p.qu,by:u.id}));if(!G||G instanceof Solo)wear();else G.lobby?.();arc?.reload();qst?.reload();
   if(!G&&home.querySelector('.btns'))screenHome();else acctUi();}
 // how far this device's player has climbed in the arcade
