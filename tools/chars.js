@@ -168,6 +168,7 @@ C.walrus=p=>{const F=M('#7288b8',{r:.75}),F2=M('#a9bbdf',{r:.8}),MZ=M('#e6eefc',
     sph(.12,K,[0,.0,.6],[1.35,.85,.7]),up?sph(.13,M('#7c1f28'),[0,-.36,.5],[1.1,.8,.6]):null,tor(.36,.07,IC,[0,.46,0],[PI/2,0,0]),[-2,-1,0,1,2,3,4,5].map(i=>{const a=i*PI/4;return cone(.1,i===0?.52:.36,IC,[Math.sin(a)*.36,.66+(i===0?.06:0),Math.cos(a)*.36],[0,0,0],1,6);})),0,1.94,.12,.05));};
 export const ROSTER=['reindeer','snowman','santa','mrsclaus','candycane','elf','gingerman','gingerwoman','nutcracker','princess'];
 export const EXTRA=['krampus','raccoon','penguin'];
-export const buildChar=(id,pose)=>C[id](pose);
+// window.OUT: the outfit to put on, from outfits.js
+export const buildChar=(id,pose)=>window.OUT?window.OUT(id,pose,()=>C[id](pose)):C[id](pose);
 
 export {C,eyes,mouth,cheeks,arm,leg,PO};

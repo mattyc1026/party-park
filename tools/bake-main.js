@@ -37,3 +37,6 @@ import {cut} from './park-boards3.js';window.cutBridge=k=>{cut.on=k||'';return'x
 // what the start screen's holograms are made from: a picture of a board, and then how high every spot of it is
 window.holoC=(k,p,s,hz)=>renderBoard(k,p,s,hz).toDataURL('image/png');window.holoH=()=>window.HZ.toDataURL('image/png');
 import './arcade-art.js';
+import './outfits.js';
+import './shop-art.js';
+import './boss-art.js';

@@ -1,5 +1,5 @@
 // How Pinball Palace, Lost Temple and Toy Box look when things happen on them
-import {B,NODES,IMG,START,proj} from './board.js';import {ITEM} from './engine.js';import {broken} from './rules3.js';import {TH} from './theme.js';import {Cur} from './words.js';
+import {B,NODES,IMG,START,proj} from './board.js';import {ITEM} from './engine.js';import {broken} from './rules3.js';import {TH} from './theme.js';import {Cur} from './words.js';import {SPECIAL} from './closet.js';
 const $=(t,c,p)=>{const d=document.createElement(t);if(c)d.className=c;if(p)p.append(d);return d;};const ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
 export function mix(V,{ico,H,esc}){Object.assign(V.prototype,{
   // a picture that stays on the board until it is moved
@@ -54,6 +54,28 @@ export function mix(V,{ico,H,esc}){Object.assign(V.prototype,{
   async b_puppy(e,S,h){await h.grab('puppy',330);},
   async b_vacuum(e,S,h){const v=this,y=IMG.h*.72,d=v.fast?null:v.prop('vacuum',430,-300,y);v.sfx('train');v.shake(1800);const m=v.tween(2600,k=>d&&v.pos(d,-300+k*(IMG.w+600),y+Math.sin(k*9)*70));await v.wait(850);await v.fling(h.M,{ms:1500,h:120,rot:900});await m;d?.remove();v.drawTraps(S.traps);h.hit();await v.wait(700);},
   async b_toyrain(e,S,h){await h.prizes(['teddy','drum','robot','block'],110,{rot:360});},
-  async b_cars(e,S,h){const v=this;v.sfx('go');const D=v.fast?[]:h.M.map(([p])=>[v.prop('car',150,v.P[p].x,v.P[p].y),p]);let go=1;v.tween(2300,()=>{if(go)D.forEach(([d,p])=>v.pos(d,v.P[p].x,v.P[p].y+26,v.P[p].z||0));});v.sfx('train');await v.fling(h.M,{ms:2000,hop:9,rot:0,pose:'win'});go=0;D.forEach(d=>d[0].remove());v.lookAt(e.o,v.near);v.banner(v.pl[e.o].ch,e.o===v.me()?'You won the race!':v.nm(e.o)+' won the race!','#e09a00',1700);v.pose(e.o,'win');h.hit('win');await v.wait(1500);}
+  async b_cars(e,S,h){const v=this;v.sfx('go');const D=v.fast?[]:h.M.map(([p])=>[v.prop('car',150,v.P[p].x,v.P[p].y),p]);let go=1;v.tween(2300,()=>{if(go)D.forEach(([d,p])=>v.pos(d,v.P[p].x,v.P[p].y+26,v.P[p].z||0));});v.sfx('train');await v.fling(h.M,{ms:2000,hop:9,rot:0,pose:'win'});go=0;D.forEach(d=>d[0].remove());v.lookAt(e.o,v.near);v.banner(v.pl[e.o].ch,e.o===v.me()?'You won the race!':v.nm(e.o)+' won the race!','#e09a00',1700);v.pose(e.o,'win');h.hit('win');await v.wait(1500);},
+  // ---- the items only the arcade sells
+  // the item pops up over whoever used it
+  async show(p,k,ms=900){const v=this,q=v.P[p];if(v.fast)return;const d=$('div','bs',v.w),s=ico(k,150);s.style.left='-75px';s.style.top='-330px';d.append(s);d._z=6000;await v.tween(380,t=>v.pos(d,q.x,q.y,(1-t)*-60,.2+.8*Math.min(1,t*1.15)));await v.wait(ms);v.tween(260,t=>{v.pos(d,q.x,q.y,t*70,1-t*.3);d.style.opacity=1-t;}).then(()=>d.remove());},
+  // tickets that fly from one player to another
+  async pay(a,b,n){const v=this,A=v.P[a],Z=v.P[b];if(v.fast)return;await Promise.all([...Array(Math.min(5,n))].map((_,i)=>{const d=v.prop(TH.park?'ticket':'orn_gold',58,A.x,A.y-60),r=(i-2)*22;d.style.opacity=0;return v.tween(520+i*90,k=>{const t=Math.max(0,(k-i*.08)/(1-i*.08));d.style.opacity=t>0?1:0;v.pos(d,A.x+(Z.x-A.x)*t+r*(1-t),A.y+(Z.y-A.y)*t-60,Math.sin(t*Math.PI)*170);}).then(()=>d.remove());}));},
+  async e_spec(e,S){const v=this,q=v.P[e.p],me=e.p===v.me(),n=v.nm(e.p),N=SPECIAL[e.k][0],l=v.pl[e.p];v.noDice();v.cnt(e.p,null);l.sp=0;v.lookAt(e.p,v.near);v.banner(l.ch,N+'!','#7a3be0',1700);v.sfx('gift');v.pose(e.p,'win');await v.show(e.p,e.k,e.k==='flip'?250:700);
+    if(e.k==='mag'){l.mt=3;v.sfx('spin');}
+    if(e.k==='bub'){l.bb=1;v.bubble(e.p);v.sfx('hop');}
+    if(e.k==='skate')v.sfx('go');
+    if(e.k==='coup'){l.deal=1;v.sfx('orn');}
+    if(e.k==='flip'){const d=v.fast?null:v.prop('flip',150,q.x,q.y-150);v.sfx('spin');await v.tween(1500,k=>{if(!d)return;v.pos(d,q.x,q.y-150,Math.sin(k*Math.PI)*260);d.firstChild.style.transform=`scaleY(${Math.cos(k*Math.PI*9)})`;});if(d){d.firstChild.style.transform='';if(!e.ok)d.firstChild.style.filter='grayscale(1) brightness(.75)';}v.sfx(e.ok?'win':'lose');v.pose(e.p,e.ok?'win':'lose');v.banner(l.ch,e.ok?'Tickets doubled!':'Lost half!',e.ok?'#1f9d50':'#c62338',1700);v.give(e.p,e.d);await v.wait(900);d?.remove();}
+    if(e.k==='tip'){await Promise.all(Object.keys(e.m).map(o=>{v.give(o,e.m[o]);v.pose(o,'lose');return v.pay(o,e.p,-e.m[o]);}));v.sfx('orn');v.give(e.p,e.d);}
+    if(e.k==='stink'){v.look(NODES[q.node].px,NODES[q.node].py,v.mid);const L=e.o;v.sfx('whoosh');await Promise.all(L.map(async(o,i)=>{const t=v.P[o],d=v.fast?null:v.prop('stink',90,q.x,q.y);await v.tween(650,k=>{if(d){v.pos(d,q.x+(t.x-q.x)*k,q.y+(t.y-q.y)*k,Math.sin(k*Math.PI)*260);d.firstChild.style.transform=`rotate(${k*540}deg)`;}});d?.remove();v.mark(o,'s');v.pl[o].sl=0;v.pose(o,'lose');v.puff(t.x,t.y);}));v.sfx('boom');v.shake(300);v.hud();}
+    if(e.k==='party'){v.look(IMG.w/2,IMG.h/2,v.min);v.conf(v.w.parentNode,60);v.sfx('win');const M=Object.entries(e.m).filter(([,[a,b]])=>a!==b).map(([p,[a,b]])=>[p,0,a,b]);await v.fling(M,{ms:1500,h:260,rot:360,pose:'hop'});v.w.parentNode.querySelector('.conf')?.remove();for(const p in e.m)v.pose(p,'idle');v.lookAt(e.p,v.near);}
+    if(e.k==='box'){const o=v.overlay(),z=Math.min(230,innerWidth*.55),b=ico('box',z);b.classList.add('shk');o.append(H(`<h2>${esc(n)} opens it...</h2>`),b);v.sfx('spin');await v.wait(1100);b.remove();const it=e.o==='star'?['star','A Star!']:e.o==='items'?[e.g[0],e.g.map(k=>ITEM[k].n).join(' and ')+'!']:e.o==='skunk'?['stink','Pee yew! '+e.d+' '+Cur()]:[TH.park?'ticket':'orn_gold','+'+e.d+' '+Cur()],w=H('','row');w.append(...(e.o==='items'?e.g:[it[0]]).map(k=>ico(k,e.g?.length>1?z*.7:z)));w.className='row popin';o.append(w,H(`<h1 class="gold">${esc(it[1])}</h1>`));v.sfx(e.o==='star'?'star':e.o==='skunk'?'lose':'orn');if(e.o==='star'){l.st++;v.conf(o);}if(e.d)v.give(e.p,e.d);if(e.g)l.items.push(...e.g);v.hud();await v.wait(1500);v.bye(o);}
+    v.hud();await v.wait(500);v.pose(e.p,'idle');for(const o in v.P)if(o!==e.p&&v.P[o].k==='lose')v.pose(o,'idle');},
+  // walking past someone with the magnet on
+  async e_pull(e){const v=this;v.sfx('spin');await Promise.all(Object.keys(e.m).map(o=>{v.give(o,e.m[o]);v.pose(o,'lose');return v.pay(o,e.p,-e.m[o]);}));v.sfx('orn');v.give(e.p,e.d);await v.wait(450);for(const o in e.m)v.pose(o,'idle');},
+  // the bubble goes, and whatever had just happened to them is put right
+  async e_pop(e){const v=this,q=v.P[e.p],l=v.pl[e.p];v.lookAt(e.p,v.near);await v.wait(200);v.sfx('crack');l.bb=0;q.bb?.classList.add('gone');const o=q.bb;q.bb=null;setTimeout(()=>o?.remove(),450);v.banner(l.ch,'Bubble!','#2f9be0',1600);v.pose(e.p,'win');v.puff(q.x,q.y-60);if(e.d)v.give(e.p,e.d);if(e.st)l.st+=e.st;if(e.g)l.items.push(...e.g);if(e.sl)v.mark(e.p,0);if(e.sk)l.skip=0;v.hud();if(e.to!=null)await v.ride(e.p,e.to,800,k=>[k*k*(3-2*k),Math.sin(k*Math.PI)*200,0]);await v.wait(700);v.pose(e.p,'idle');},
+  bubble(p){const v=this,q=v.P[p],on=v.pl[p].bb;if(!on){q.bb?.remove();q.bb=null;return;}if(!q.bb?.isConnected)q.bb=$('div','bbl',q.d);},
+  async e_again(e){const v=this;v.lookAt(e.p,v.near);v.cur=e.p;v.banner(v.pl[e.p].ch,'Roll again!','#ff5a3d',1300);v.sfx('go');await v.wait(1000);v.dice(e.p,1);await v.wait(200);},
 });}
 const sfxs=(v,k)=>v.sfx(k);
