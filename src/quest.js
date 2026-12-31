@@ -81,7 +81,7 @@ export function quest(x){
     const S=await x.board({i,lv,it,b:c.b,turns:TURNS,riv,kept,seen,
       intro:async V=>{const cams=V?.sights||[];await scene(c.pre,c,{cam:k=>{const p=cams.length?cams[(k*3+1)%cams.length]:null;if(p)V.look(p[0],p[1],V.near*.8);}});},
       on(e,V){const m=e.p===my,n=seen.n;if(e.t==='caught'&&m)n.caught=1;if(e.t==='big'&&e.k==='giant'&&e.o===my)n.giant=1;if(e.t==='rex'&&e.hit?.some(h=>h[0]===my))n.bite=1;if(e.t==='idol'&&m)n.idol=1;
-        const bad=['trapHit','thief','rex','hole','jack','caught','boulder','miss'].includes(e.t),k=e.t==='buy'&&!m?'star':bad&&e.p!==my?'bad':e.t==='gift'&&!m?'good':e.t==='turn'&&!m&&Math.random()<.3?'near':null;if(!k||!e.p||Date.now()-ls<5000||V.fast||(V.sp||1)<1)return;ls=Date.now();const p=V.P[e.p];if(!p)return;setTimeout(()=>{const d=H(esc(TALK[k][Math.random()*TALK[k].length|0]),'spk');p.d.append(d);setTimeout(()=>d.remove(),2300);},k==='near'?500:900);}});
+        const bad=['trapHit','thief','rex','hole','jack','caught','boulder','miss'].includes(e.t),k=e.t==='buy'&&!m?'star':bad&&e.p!==my?'bad':e.t==='gift'&&!m?'good':e.t==='turn'&&!m&&Math.random()<.3?'near':null;if(!k||!e.p||Date.now()-ls<5000||V.fast)return;ls=Date.now();const p=V.P[e.p];if(!p)return;setTimeout(()=>{const d=H(esc(TALK[k][Math.random()*TALK[k].length|0]),'spk');p.d.append(d);setTimeout(()=>d.remove(),2300);},k==='near'?500:900);}});
     if(dead)return;if(!S){busy=false;back(i);return;}
     const q=S.pl[my],first=S.rank[0]===my,dare=c.dare[1]({q,first,n:seen.n,S});x.boardDone();
     // stars from the board are extra hearts in the fight
