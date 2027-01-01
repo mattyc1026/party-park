@@ -10,5 +10,5 @@ for f in sorted(os.listdir('/tmp/bake')):
     e=max(m.crop(q).getextrema()[1] for q in[(0,0,W,1),(0,0,1,H),(W-1,0,W,H),(0,H-1,W,H)])
     if e>40:print('touches the edge:',f,i,e)
     k=Image.new('RGBA',(W,H),(28,18,54,255));k.putalpha(m);k.alpha_composite(c);o.paste(k,(i%4*W,i//4*H))
-  n=A+('w2_' if f[3:-4] in('possum','guac','sloth') else 'w_')+f[3:-4]+'.webp';o.save(n,quality=84,alpha_quality=88,method=6);T+=os.path.getsize(n)
+  n=A+('w2_' if f[3:-4] in('possum','guac','sloth') else 'w3_' if f[3:-4]=='cactus' else 'w_')+f[3:-4]+'.webp';o.save(n,quality=84,alpha_quality=88,method=6);T+=os.path.getsize(n)
 print('total',T//1024,'KB')

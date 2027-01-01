@@ -9,7 +9,10 @@ export function init(){R=new THREE.WebGLRenderer({antialias:false,alpha:true,pre
 // materials
 const mc={};
 // an outfit swaps the paint a character is built from: W.map takes a color to another one, or to [color, how it shines]
-export const W={map:null,hsl:null};const inked=c=>{if(!W.map||typeof c!=='string')return c;if(c.startsWith('hsl(')&&W.hsl){const m=c.match(/-?[\d.]+/g).map(Number);return`hsl(${W.hsl(...m).join(',')})`.replace(/,([\d.]+),([\d.]+)\)/,',$1%,$2%)');}const v=W.map[c.toLowerCase()];return v?Array.isArray(v)?v[0]:v:c;};
+export const W={map:null,hsl:null,hide:null};
+// a piece an outfit may leave off, so that something else can go in its place
+export const part=(n,x)=>W.hide&&W.hide.includes(n)?null:x;
+const inked=c=>{if(!W.map||typeof c!=='string')return c;if(c.startsWith('hsl(')&&W.hsl){const m=c.match(/-?[\d.]+/g).map(Number);return`hsl(${W.hsl(...m).join(',')})`.replace(/,([\d.]+),([\d.]+)\)/,',$1%,$2%)');}const v=W.map[c.toLowerCase()];return v?Array.isArray(v)?v[0]:v:c;};
 export function M(color,o={}){if(W.map&&typeof color==='string'){const v=W.map[color.toLowerCase()];if(Array.isArray(v)){color=v[0];o={...o,...v[1]};}else color=inked(color);if(o.ec)o={...o,ec:inked(o.ec)};}const k=color+JSON.stringify(o);if(mc[k])return mc[k];const {r=.55,m=0,cc=0,e=0,ec,op=1,env:ei=.5}=o;
   const x=new THREE.MeshPhysicalMaterial({color,roughness:r,metalness:m,clearcoat:cc,clearcoatRoughness:.25,envMapIntensity:ei});
   if(e){x.emissive=new THREE.Color(ec||color);x.emissiveIntensity=e;}if(op<1){x.transparent=true;x.opacity=op;}return mc[k]=x;}

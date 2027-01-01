@@ -22,9 +22,9 @@ export const warm=src=>{fetch(src).then(r=>r.blob()).catch(()=>{});};
 // a soft backdrop: shrunk to a few pixels and smoothed back up once, instead of a live blur
 export function soft(c,im){if(!im?.naturalWidth||!c.getContext)return;const s=document.createElement('canvas');s.width=s.height=18;const a=s.getContext('2d');a.drawImage(im,0,0,18,18);c.width=c.height=160;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,160,160);}
 // Party Park characters are drawn finer than the Christmas ones, so sizes are read from the picture itself
-const sheet=()=>TH.park?'cast6.webp':'chars.webp';
+const sheet=()=>TH.park?'cast7.webp':'chars.webp';
 // ---- outfits. FIT says what each character has on right now, on every screen. 'cat:2' asks for one outfit no matter who is wearing what
-const FIT={};const fitFile=(c,n)=>art('c_'+c+n+'.webp'),split=id=>{const i=id.indexOf(':');return i<0?[id,TH.park?FIT[id]||0:0]:[id.slice(0,i),+id.slice(i+1)];};
+const FIT={};const fitFile=(c,n)=>art('f_'+c+n+'.webp'),split=id=>{const i=id.indexOf(':');return i<0?[id,TH.park?FIT[id]||0:0]:[id.slice(0,i),+id.slice(i+1)];};
 export function dress(m,now){for(const k in FIT)if(!m[k])delete FIT[k];for(const k in m)if(m[k]){FIT[k]=m[k];if(TH.park)load('c_'+k,fitFile(k,m[k]));}}
 export const dressed=c=>FIT[c]||0;
 const outfit=id=>{const n=TH.park&&FIT[id],m=n&&IM['c_'+id];return m&&m.complete&&m.naturalWidth&&m.src0===fitFile(id,n)?m:null;};
@@ -42,7 +42,7 @@ export function domBig(n,w){const d=el('sp');const i=BIG.indexOf(n),h=w*BH/BW;d.
 // travelling frames of the Party Park characters: 0 to 5 are one stride, 6 is a second party pose, 7 a second way of standing.
 // They are drawn at 3.4 units a frame instead of 2.95, so they are shown that much bigger to match.
 const WK=3.4/2.95,WF=.0705,CF=.045;
-const wf=ch=>FIT[ch]?'w_'+ch+FIT[ch]+'.webp':(ch==='possum'||ch==='guac'||ch==='sloth'?'w2_':'w_')+ch+'.webp';
+const wf=ch=>FIT[ch]?'g_'+ch+FIT[ch]+'.webp':({possum:'w2_',guac:'w2_',sloth:'w2_',cactus:'w3_'}[ch]||'w_')+ch+'.webp';
 export const loadWalk=ch=>TH.park?load('w_'+ch,art(wf(ch))):0;
 export const hasWalk=ch=>{const m=IM['w_'+ch];return TH.park&&!!m?.complete&&!!m.naturalWidth;};
 export function setWalk(d,ch,f,h){const H=h*WK,W=H*.96,w=h*CW/CH;d.style.cssText+=`;width:${W}px;height:${H}px;margin-left:${(w-W)/2}px;margin-bottom:${h*CF-H*WF}px;background:url(${art(wf(ch))}) ${-(f%4)*W}px ${-(f>>2)*H}px/${W*4}px ${H*2}px no-repeat`;}
