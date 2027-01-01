@@ -2,7 +2,7 @@ export const ITEMS=['star','orn_red','orn_green','orn_gold','orn_blue','gift_red
 // pictures only the three newest boards use, kept in a file of their own
 export const FUN=['ball','idol','boulder','monkey','crane','kid','puppy','vacuum','block','jackbox','windkey','army','snake','urn','dart','flipper','magnet','bumper','plunger','bulbon','bulboff','eclipse','hand','boxshut'];
 // the items only the arcade sells
-export const SPEC=['mag','tip','bub','party','box','stink','skate','coup','flip'];
+export const SPEC=['mag','tip','bub','party','box','stink','skate','coup','flip','pig','clov','foam','glove','buzz','swap','even'];
 export const BIG=['gate','engine','coach','caboose','sleigh','globe'];
 export const CHARS=['reindeer','snowman','santa','mrsclaus','candycane','elf','gingerman','gingerwoman','nutcracker','princess'];
 export const EXTRA=['krampus','raccoon','penguin'];

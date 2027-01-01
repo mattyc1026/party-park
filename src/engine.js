@@ -14,7 +14,7 @@ export function dist(from,to,key=false){if(from===to)return 0;const q=[[from,0]]
 export function ahead(from,k){const o=new Set();let f=[from];for(let i=0;i<k;i++){const g=[];for(const n of f)for(const m of NODES[n].next)if(canGo(n,m)&&!o.has(m)&&m!==from){o.add(m);g.push(m);}f=g;}return[...o];}
 // everything but walking is stretched by PACE so there is time to take it in
 export const PACE=1.28;
-export const DUR={pull:1700,pop:2300,again:1500,intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,say:1900,freeze:2500,yetistar:3400,shop:1900,link:2500,flip:2800,season:4300,erupt:5200,rex:4600,belt:3300,lights:4300,dig:2900,clash:6400,pledge:2300,burn:1700,geyser:3000,house:4200,houses:2600,shake:4400,fall:3000,jump:1700,miss:4300,skip:1900,snap:2300,jack:3100,zap:2600,hook:2600,big:5600,wave:2700,worm:3200,rkt:3000,haunt:2600,guard:3000,hunt:2600,hole:4200,
+export const DUR={oink:1500,pull:1700,pop:2300,again:1500,intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,say:1900,freeze:2500,yetistar:3400,shop:1900,link:2500,flip:2800,season:4300,erupt:5200,rex:4600,belt:3300,lights:4300,dig:2900,clash:6400,pledge:2300,burn:1700,geyser:3000,house:4200,houses:2600,shake:4400,fall:3000,jump:1700,miss:4300,skip:1900,snap:2300,jack:3100,zap:2600,hook:2600,big:5600,wave:2700,worm:3200,rkt:3000,haunt:2600,guard:3000,hunt:2600,hole:4200,
   river:3400,...DUR3,cannon:3500,spin:3500,caramel:2900,slide:3000,bliz:3600,yeti:4400,aurora:3500,bonus:9750,place:6000,end:600};
 // ---- what makes each board its own game
 const reshut=S=>setShut(S.br?broken(S):S.thaw?B.season:B.season2);
@@ -34,7 +34,7 @@ export const rollInfo=(S,p)=>{const q=S.pl[p];if(q.slow)return{mx:P(3,[3,5,7][q.
 const CLIMB=5,TICKET=10;
 export const guessPay=mx=>Math.max(2,Math.round(mx/2));
 const SHOWT={...SHOWT3,parade:4100,jackpot:7600,balloons:4450,popcorn:4450,eggs:4450,fleet:4450,shower:4450,bump:3650,purse:4400,trapfl:3450,floors:4000,sneeze:3900,jars:3100,pan:4050,giant:4000,kraken:4000,herd:3850,dactyl:4350,whirl:4050,ghosts:4050,quake:4050,broad:4400,meteor:4400,zerog:4100,warp:3400,ufo:4550,spinr:4000,surge:3600};
-const SPT={mag:2300,bub:2300,skate:2300,coup:2600,flip:4300,tip:3200,stink:3300,party:3500,box:4600};
+const SPT={pig:2300,clov:2300,foam:2300,glove:3700,swap:3700,buzz:2300,even:3500,mag:2300,bub:2300,skate:2300,coup:2600,flip:4300,tip:3200,stink:3300,party:3500,box:4600};
 export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='spec'?SPT[e.k]*PACE:e.t==='move'?e.path.length*340+80:(e.t==='big'?SHOWT[e.k]:DUR[e.t]||0)*PACE+(e.ms&&e.t==='card'?e.ms+150:0)+(e.t==='place'&&e.k===1?2600:0)+(e.t==='ball'&&e.l.length>1?1700:0)),0);
 
 export function newGame(players,turns,rng,board='midway'){
@@ -208,7 +208,7 @@ function land(S,ev,r){const p=S.order[S.cur],q=S.pl[p],n=NODES[q.pos],ty=typ(S,q
   if(mine()?.land?.(S,ev,r,p,ty))return;
   switch(ty){
     case 'g':ev.push({t:'orn',p,d:add(S,p,S.dbx?6:3)});if(r()<(B.closed.includes(n.path)?1:.27))gift(S,ev,r,p);break;
-    case 'r':{const d=add(S,p,-3),e={t:'orn',p,d};if(B.TREE){S.pot=Math.min(40,(S.pot||0)-d);e.pot=S.pot;}if(B.id==='kitchen'&&S.hu>0){S.hu--;e.fed=1;}ev.push(e);break;}
+    case 'r':{const d=add(S,p,q.clv?10:-3),e={t:'orn',p,d};if(q.clv)e.lck=1;else if(B.TREE){S.pot=Math.min(40,(S.pot||0)-d);e.pot=S.pot;}if(B.id==='kitchen'&&S.hu>0){S.hu--;e.fed=1;}ev.push(e);break;}
     case 'void':{const w=pull(S,r,p,5);ev.push({t:'hole',one:1,row:S.bh,who:[w]});arrive(S,ev,r,p,n.id);break;}
     case 'dig':case 'meat':case 'k':case 'train':case 'sleigh':case 'slope':case 'lake':case 'globe':case 'river':case 'cannon':case 'spin':case 'caramel':case 'slide':case 'bliz':case 'yeti':case 'aurora':case 'worm':case 'rkt':case 'dn':case 'lever':case 'war':case 'gey':case 'poi':case 'bulb':case 'cane':case 'wrap':case 'flip':case 'plung':case 'dart':case 'urn':case 'totem':case 'claw':case 'wind':case 'army':case 'crank':{
       const o=choices(S,p,ty);S.ek=ty;if(o.length===1){resolve(S,ev,r,p,o[0]);break;}S.phase='ev';S.opts=o;break;}
@@ -340,9 +340,19 @@ export function rankMg(mg,def,sc,order){ // -> {win:[pid], pay:{pid:ornaments}}
   else if(mg.type==='team'){const t=mg.sides.map(s=>s.reduce((a,p)=>a+Math.max(v(p),-50),0)),m=Math.max(...t);mg.sides.forEach((s,i)=>s.forEach(p=>{if(t[i]===m&&m>(def.floor??0)){pay[p]=10;win.push(p);}else if(def.pay)pay[p]=-3;}));}
   else{const o=mg.sides[1],[a,L]=earnOf(def,sc[mg.solo],o.map(p=>sc[p])),m=Math.max(a,...L);pay[mg.solo]=a;o.forEach((p,i)=>pay[p]=L[i]);if(m>0)win.push(...[mg.solo,...o].filter(p=>pay[p]===m));}
   return{win,pay};}
+// who an item would work on. Some have nobody to work on right now, and then they can't be used yet
+const closest=(S,p)=>others(S,p).filter(o=>!riding(S,o)).sort((a,b)=>toStar(S,S.pl[a].pos)-toStar(S,S.pl[b].pos))[0],richest=(S,p)=>others(S,p).sort((a,b)=>S.pl[b].orn-S.pl[a].orn)[0];
+export const ready=(S,p,k)=>k==='swap'?closest(S,p)!=null&&toStar(S,S.pl[closest(S,p)].pos)<toStar(S,S.pl[p].pos):k==='even'?S.pl[richest(S,p)]?.orn>S.pl[p].orn+1:k==='glove'?others(S,p).some(o=>S.pl[o].orn>0||S.pl[o].items.length&&S.pl[p].items.length<MAXI):true;
 // the items only the arcade sells. One comes along per player, and it is gone once used
 function special(S,ev,r,p){const q=S.pl[p],k=q.sp,e={t:'spec',p,k},O=others(S,p);q.sp=0;S.used=1;
   if(k==='mag')q.mt=3;
+  if(k==='pig')q.pgy=4;
+  if(k==='clov')q.clv=1;
+  if(k==='foam')q.fin=1;
+  if(k==='buzz')S.phase='mini',S.buz=1;
+  if(k==='glove'){const L=q.items.length<MAXI?O.filter(o=>S.pl[o].items.length):[];if(L.length){const o=e.o=pick(r,L),I=S.pl[o].items,x=e.g=I.splice(Math.floor(r()*I.length),1)[0];giveItem(S,p,x);}else{const o=e.o=richest(S,p);e.v=-add(S,o,-10);e.d=add(S,p,e.v);}}
+  if(k==='swap'){const o=e.o=closest(S,p),a=q.pos,b=S.pl[o].pos;q.pos=b;S.pl[o].pos=a;e.a=b;e.b=a;}
+  if(k==='even'){const o=e.o=richest(S,p),n=Math.ceil((q.orn+S.pl[o].orn)/2)-q.orn;e.v=-add(S,o,-n);e.d=add(S,p,e.v);}
   if(k==='bub')q.bb=1;
   if(k==='skate')S.rt=p;
   if(k==='coup')q.deal=1;
@@ -356,7 +366,7 @@ function nextTurn(S,ev,r){S.mg0=null;S.rt=0;S.cur++;S.opts=null;S.left=0;S.go=nu
   if(S.cur>=S.order.length){startMg(S,ev,r,'round');return;}
   begin(S,ev);}
 // a caught or broke player sits this one out
-function begin(S,ev){const p=S.order[S.cur],q=S.pl[p];if(q.skip){q.skip=0;S.phase='end';ev.push({t:'skip',p});return;}S.phase='turn';S.snk=0;ev.push({t:'turn',p});mine()?.begin?.(S,p);}
+function begin(S,ev){const p=S.order[S.cur],q=S.pl[p];if(q.skip){q.skip=0;S.phase='end';ev.push({t:'skip',p});return;}S.phase='turn';S.snk=0;if(q.pgy){q.pgy--;ev.push({t:'oink',p,n:q.pgy,d:add(S,p,5)});}ev.push({t:'turn',p});mine()?.begin?.(S,p);}
 // leap off the train at angle a. Nothing beside it means a new ticket, or a lost turn for anyone who can't pay
 function jump(S,ev,r,p,a){const q=S.pl[p],n=B.hop(a);q.slow=0;S.left=0;S.used=0;S.dbl=0;S.ek=null;S.seen=null;S.phase='end';
   if(n==null){if(q.orn>=TICKET)ev.push({t:'miss',p,x:a,d:add(S,p,-TICKET)});else{q.skip=1;ev.push({t:'miss',p,x:a,d:0});}return;}
@@ -368,7 +378,7 @@ export function step(S,a,r){useBoard(S);const ev=P(0,1)||S.order.some(x=>S.pl[x]
     case 'order':ev.push({t:'intro'},{t:'order',o:S.order.slice()},...(B.k==='candy'?[{t:'houses'}]:B.k==='realm'?[{t:'starmove',to:S.star,w:1},{t:'starmove',to:S.star2,w:2}]:[{t:'starmove',to:S.star,w:1}]),{t:'round',n:1},{t:'turn',p:S.order[0]});S.cur=0;S.phase='turn';return ev;
     case 'turn':
       if(riding(S,p)){if(a.a!=='jump'||!Number.isFinite(a.x))return null;jump(S,ev,r,p,a.x);return ev;}
-      if(a.a==='spec'){if(!q.sp||S.used)return null;special(S,ev,r,p);return ev;}
+      if(a.a==='spec'){if(!q.sp||S.used||!ready(S,p,q.sp))return null;special(S,ev,r,p);return ev;}
       if(a.a==='item'){const i=q.items.indexOf(a.k);if(i<0||S.used||a.k==='key')return null;
         if(a.k==='coaltrap'||a.k==='icetrap'){if(!ahead(q.pos,6).includes(a.n)||S.traps.some(t=>t.n===a.n)||starAt(S,a.n))return null;q.items.splice(i,1);S.traps.push({n:a.n,k:a.k,by:p});ev.push({t:'trap',p,n:a.n,k:a.k});S.used=1;return ev;}
         q.items.splice(i,1);S.used=1;
@@ -388,11 +398,11 @@ export function step(S,a,r){useBoard(S);const ev=P(0,1)||S.order.some(x=>S.pl[x]
       if(a.w==='star'){if(q.orn<30||o.st<1){S.phase='steal';S.opts=others(S,p).filter(x=>S.pl[x].orn>0||S.pl[x].st>0);return null;}add(S,p,-30);o.st--;q.st++;ev.push({t:'thief',p,o:a.o,w:'star'});}
       else{const v=Math.min(o.orn,5+Math.floor(r()*8));add(S,a.o,-v);add(S,p,v);ev.push({t:'thief',p,o:a.o,w:'orn',v});}return ev;}
     case 'ev':{if(a.a!=='ev'||!S.opts[a.i])return null;if(S.ek==='kid'){mine().kid(S,ev,p,S.opts[a.i]);return ev;}if(S.pas)passed(S,ev,r,p,S.opts[a.i]);else resolve(S,ev,r,p,S.opts[a.i]);return ev;}
-    case 'mini':startMg(S,ev,r,'turn');return ev;
+    case 'mini':startMg(S,ev,r,S.buz?'buzz':'turn');S.buz=0;return ev;
     case 'end':if(S.rt===p&&S.cur<S.order.length){S.rt=0;if(q.skip){q.skip=0;ev.push({t:'skip',p});return ev;}S.opts=null;S.left=0;S.go=null;S.pas=0;S.seen=null;S.sk=null;S.mg0=null;S.phase='turn';S.snk=0;S.used=1;ev.push({t:'again',p});return ev;}nextTurn(S,ev,r);return ev;
-    case 'mg':{if(a.a!=='mgdone')return null;const def=MGS.find(m=>m.id===S.mg.id),{win,pay}=rankMg(S.mg,def,a.sc||{},S.order);const m={};for(const x of S.order)m[x]=add(S,x,pay[x]);for(const w of win)S.pl[w].mg++;
-      ev.push({t:'mgres',mg:S.mg,sc:a.sc||{},win,m});const af=S.after;S.mg=null;S.after=null;
-      if(af==='turn'){S.phase='end';return ev;}
+    case 'mg':{if(a.a!=='mgdone')return null;const def=MGS.find(m=>m.id===S.mg.id),{win,pay}=rankMg(S.mg,def,a.sc||{},S.order);const m={},ff=win.filter(x=>S.pl[x].fin&&pay[x]>0);for(const x of S.order)m[x]=add(S,x,pay[x]*(ff.includes(x)?2:1));for(const w of win)S.pl[w].mg++;for(const x of ff)S.pl[x].fin=0;
+      ev.push({t:'mgres',mg:S.mg,sc:a.sc||{},win,m,...(ff.length?{ff}:{})});const af=S.after;S.mg=null;S.after=null;
+      if(af==='turn'){S.phase='end';return ev;}if(af==='buzz'){S.phase='turn';ev.push({t:'again',p,z:1});return ev;}
       S.round++;if(S.round>S.turns){S.round=S.turns;S.phase='final';return ev;}
       S.cur=0;S.left=0;ev.push({t:'round',n:S.round});
       // the Jackpot stops for everyone to bet before the board does anything else
@@ -410,7 +420,7 @@ const shot=S=>Object.fromEntries(S.order.map(p=>{const q=S.pl[p];return[p,[q.orn
 const less=(a,b)=>{const c=b.slice();return a.filter(k=>{const i=c.indexOf(k);if(i>=0){c.splice(i,1);return false;}return true;});};
 // a bubble gives back whatever something bad just took: tickets, a star, an item, a place on the board or the next turn.
 // What someone chose to pay is not bad luck, and neither are red spaces
-const CALM=new Set(['orn','buy','shop','move','roll','gate','jump','slide','fall','shake','warp','end','round','turn','starmove','mgres','trap','item','season','bonus','again','tree','pop']),SELF=new Set(['jack','caught','hole','hunt','rex','wave','haunt','miss']);
+const CALM=new Set(['orn','buy','shop','move','roll','gate','jump','slide','fall','shake','warp','end','round','turn','starmove','mgres','trap','item','season','bonus','again','tree','pop','oink']),SELF=new Set(['jack','caught','hole','hunt','rex','wave','haunt','miss']);
 function shield(S,ev,e,was){const by=S.order[S.cur>=S.order.length?0:S.cur],now=shot(S);if(CALM.has(e.t)||(e.t==='big'&&e.k==='jackpot'))return;
   for(const p of S.order){const q=S.pl[p];if(!q.bb)continue;const a=was[p],b=now[p],own=!ev.brd&&p===by,x={t:'pop',p};if(own&&(e.t==='spec'||e.t==='thief'))continue;
     const d=a[0]-b[0]-(own?ev.fee?.c||0:0);if(own&&ev.fee?.c&&d<=0)ev.fee={...ev.fee,c:0};if(d>0){q.orn+=d;x.d=d;}

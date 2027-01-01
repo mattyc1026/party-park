@@ -64,6 +64,14 @@ export function mix(V,{ico,H,esc}){Object.assign(V.prototype,{
     if(e.k==='mag'){l.mt=3;v.sfx('spin');}
     if(e.k==='bub'){l.bb=1;v.bubble(e.p);v.sfx('hop');}
     if(e.k==='skate')v.sfx('go');
+    if(e.k==='pig'){l.pgy=4;v.sfx('orn');}
+    if(e.k==='clov'){l.clv=1;v.sfx('good');}
+    if(e.k==='foam'){l.fin=1;v.sfx('win');}
+    if(e.k==='buzz'){v.sfx('drum');v.sfx('boom');v.shake(450);}
+    // the glove stretches all the way over and comes back with something
+    if(e.k==='glove'){const t=v.P[e.o],d=v.fast?null:v.prop('glove',110,q.x,q.y-50),X=t.x-q.x,Y=t.y-q.y;v.look((q.x+t.x)/2,(q.y+t.y)/2,v.mid);v.sfx('whoosh');const go=(a,b,ms)=>v.tween(ms,k=>{if(d)v.pos(d,q.x+X*(a+(b-a)*k),q.y-50+Y*(a+(b-a)*k),30+Math.sin(k*Math.PI)*40);});await go(0,1,620);v.sfx('hit');v.pose(e.o,'lose');if(e.g){const i=v.pl[e.o].items.indexOf(e.g);if(i>=0)v.pl[e.o].items.splice(i,1);const z=ico(e.g,64);z.style.cssText+=';position:absolute;left:-32px;top:-118px';d?.append(z);}else v.give(e.o,-e.v);await go(1,0,620);d?.remove();v.lookAt(e.p,v.near);if(e.g){l.items.push(e.g);v.sfx('gift');v.show(e.p,e.g,500);await v.wait(500);}else{v.sfx('orn');v.give(e.p,e.d);}}
+    if(e.k==='swap')await v.e_swap({p:e.p,o:e.o,a:e.a,b:e.b});
+    if(e.k==='even'){const t=v.P[e.o];v.look((q.x+t.x)/2,(q.y+t.y)/2,v.mid);v.pose(e.o,'lose');v.sfx('spin');v.give(e.o,-e.v);await v.pay(e.o,e.p,e.v);v.sfx('orn');v.give(e.p,e.d);await v.wait(500);}
     if(e.k==='coup'){l.deal=1;v.sfx('orn');}
     if(e.k==='flip'){const d=v.fast?null:v.prop('flip',150,q.x,q.y-150);v.sfx('spin');await v.tween(1500,k=>{if(!d)return;v.pos(d,q.x,q.y-150,Math.sin(k*Math.PI)*260);d.firstChild.style.transform=`scaleY(${Math.cos(k*Math.PI*9)})`;});if(d){d.firstChild.style.transform='';if(!e.ok)d.firstChild.style.filter='grayscale(1) brightness(.75)';}v.sfx(e.ok?'win':'lose');v.pose(e.p,e.ok?'win':'lose');v.banner(l.ch,e.ok?'Tickets doubled!':'Lost half!',e.ok?'#1f9d50':'#c62338',1700);v.give(e.p,e.d);await v.wait(900);d?.remove();}
     if(e.k==='tip'){await Promise.all(Object.keys(e.m).map(o=>{v.give(o,e.m[o]);v.pose(o,'lose');return v.pay(o,e.p,-e.m[o]);}));v.sfx('orn');v.give(e.p,e.d);}
@@ -76,6 +84,8 @@ export function mix(V,{ico,H,esc}){Object.assign(V.prototype,{
   // the bubble goes, and whatever had just happened to them is put right
   async e_pop(e){const v=this,q=v.P[e.p],l=v.pl[e.p];v.lookAt(e.p,v.near);await v.wait(200);v.sfx('crack');l.bb=0;q.bb?.classList.add('gone');const o=q.bb;q.bb=null;setTimeout(()=>o?.remove(),450);v.banner(l.ch,'Bubble!','#2f9be0',1600);v.pose(e.p,'win');v.puff(q.x,q.y-60);if(e.d)v.give(e.p,e.d);if(e.st)l.st+=e.st;if(e.g)l.items.push(...e.g);if(e.sl)v.mark(e.p,0);if(e.sk)l.skip=0;v.hud();if(e.to!=null)await v.ride(e.p,e.to,800,k=>[k*k*(3-2*k),Math.sin(k*Math.PI)*200,0]);await v.wait(700);v.pose(e.p,'idle');},
   bubble(p){const v=this,q=v.P[p],on=v.pl[p].bb;if(!on){q.bb?.remove();q.bb=null;return;}if(!q.bb?.isConnected)q.bb=$('div','bbl',q.d);},
-  async e_again(e){const v=this;v.lookAt(e.p,v.near);v.cur=e.p;v.banner(v.pl[e.p].ch,'Roll again!','#ff5a3d',1300);v.sfx('go');await v.wait(1000);v.dice(e.p,1);await v.wait(200);},
+  // the piggy bank pays out
+  async e_oink(e){const v=this;v.lookAt(e.p,v.near);v.cnt(e.p,null);v.pl[e.p].pgy=e.n;v.sfx('orn');v.show(e.p,'pig',450);await v.wait(420);v.give(e.p,e.d);v.hud();await v.wait(600);},
+  async e_again(e){const v=this;v.lookAt(e.p,v.near);v.cur=e.p;v.banner(v.pl[e.p].ch,e.z?'Now roll!':'Roll again!','#ff5a3d',1300);v.sfx('go');await v.wait(1000);v.dice(e.p,1);await v.wait(200);},
 });}
 const sfxs=(v,k)=>v.sfx(k);
