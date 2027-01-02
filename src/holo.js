@@ -43,7 +43,7 @@ export class Holo{
   go(d){this.turn(Math.round(this.to)+d);}
   turn(n){const h=this,L=h.list.length;h.to=n;const i=((n%L)+L)%L;if(i!==h.i){h.i=i;h.f.pick(h.list[i][0]);if(!h.ok)h.flat();}h.near();}
   get id(){return this.list[this.i][0];}
-  flat(){this.im.src=art(X2('t_','t2_')+this.id+'.webp');}
+  flat(){this.im.src=art(X2('t_','t3_')+this.id+'.webp');}
   vote(id){const h=this;if(id&&id!==h.vt)h.q=0;h.vt=id;}
   init(){const h=this,g=h.g=h.cv.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});if(!g)return false;
     const mk=(v,f)=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())throw new Error(g.getShaderInfoLog(o));g.attachShader(p,o);}g.linkProgram(p);const u={};for(let i=0;i<g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i++){const n=g.getActiveUniform(p,i).name;u[n]=g.getUniformLocation(p,n);}return{p,u};};
@@ -53,7 +53,7 @@ export class Holo{
   // gets the board in front and its neighbors ready, and lets go of the ones far away
   near(){const h=this,L=h.list.length;if(!h.ok||h.lost)return;for(const[i,o]of h.m){const d=Math.abs(((i-h.i+L+L/2)%L)-L/2);if(d>2&&o.va){h.g.deleteTexture(o.tx);o.bf.forEach(b=>h.g.deleteBuffer(b));h.g.deleteVertexArray(o.va);h.m.delete(i);}}
     const next=()=>{for(const d of[0,1,-1]){const i=(h.i+d+L)%L;if(!h.m.has(i)){const o={b:0};h.m.set(i,o);h.load(h.list[i][0],o).catch(()=>{h.m.delete(i);}).then(()=>{if(!h.dead)next();});return;}}};if(![...h.m.values()].some(o=>!o.va))next();}
-  async load(id,o){const h=this,B=getBoard(id),I=B.IMG;const[c,z]=await Promise.all([pic(art('h_'+id+'.webp')),pic(art('z_'+id+'.webp'))]);if(h.dead||h.lost)return;const W=z.naturalWidth,H=z.naturalHeight,k=document.createElement('canvas');k.width=W;k.height=H;const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(z,0,0);const px=q.getImageData(0,0,W,H).data;
+  async load(id,o){const h=this,B=getBoard(id),I=B.IMG;const[c,z]=await Promise.all([pic(art(X2('h_','h2_')+id+'.webp')),pic(art(X2('z_','z2_')+id+'.webp'))]);if(h.dead||h.lost)return;const W=z.naturalWidth,H=z.naturalHeight,k=document.createElement('canvas');k.width=W;k.height=H;const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(z,0,0);const px=q.getImageData(0,0,W,H).data;
     const N=B.NODES.filter(n=>n.row!==-9),mm=f=>[Math.min(...N.map(f)),Math.max(...N.map(f))],[xa,xb]=mm(n=>n.x),[za,zb]=mm(n=>n.z),ym=Math.max(...B.NODES.map(n=>n.y)),lo=-7,hi=ym+16,xc=(xa+xb)/2,bk=BACK[id]??7,zc=(za-Math.min(bk,6)+zb)/2,hw=(xb-xa)/2;
     const V=new Float32Array(W*H*6),T=new Float32Array(W*H),se=Math.sin(I.el),ce=Math.cos(I.el),s=1/Math.max(hw+3,(zb-za)/2+4);let y0=9,y1=-9;const Ce=Math.cos(SH[1]),Se=Math.sin(SH[1]);
     for(let j=0,i=0,n=0;j<H;j++)for(let a=0;a<W;a++,i++,n+=6){const y=lo+(hi-lo)*px[i*4]/255,[x,w]=B.unproj((a+.5)/W*I.w,(j+.5)/H*I.h,y);const m=sm(hw+5.6,hw+3,Math.abs(x-xc))*sm(zb+5.4,zb+3,w)*sm(za-bk-(id==='manor'?.3:1.2),za-bk,w)*(y<(id==='space'?-.42:-6.2)||id==='manor'&&y>ym+1&&x<xa+1.4?0:1);const X=(x-xc)*s,Y=(y-Math.max(0,ym*.12))*s,Z=(w-zc)*s;V[n]=X;V[n+1]=Y;V[n+2]=Z;V[n+3]=m;V[n+4]=(a+.5)/W;V[n+5]=(j+.5)/H;T[i]=y*se+w*ce;

@@ -37,7 +37,7 @@ export function rules3(h){const{add,pick,wpick,shuffle,rank,others,clear,giveIte
     init(S){S.br=Object.fromEntries(B.BRIDGES.map(b=>[b.k,HOLDS]));drop(S);S.bo=B.STONE;reshut(S);},
     turn(S,ev,r,d){for(const b of B.BRIDGES)if(S.br[b.k]<0&&++S.br[b.k]===0){S.br[b.k]=HOLDS;reshut(S);ev.push({t:'bridge',k:'fix',b:b.k});}
       if(S.id.p){const p=S.id.p;ev.push({t:'say',p,k:'idolpay',d:add(S,p,IDOLPAY)});}
-      if(d==='own'){const on=S.order.filter(p=>S.pl[p].pos!==START),p=S.id.p||(on.length?h.mark(S,r):null);if(p)roll(S,ev,p,8+Math.floor(8*S.round/S.turns));}},
+      if(d==='own'){const on=S.order.filter(p=>S.pl[p].pos!==START),p=S.id.p||(on.length?h.mark(S,r):null);if(p)roll(S,ev,p,13+Math.floor(10*S.round/S.turns));}},
     // called for every space a player steps on. true means the walk is over
     step(S,ev,p,from,to,flush){const b=B.bridge(to);
       if(b&&!b.ids.includes(from)){if(S.br[b.k]<=0){flush();S.br[b.k]=-2;reshut(S);const who=S.order.filter(q=>b.ids.includes(S.pl[q].pos)).map(q=>{const a=S.pl[q].pos;S.pl[q].pos=B.WASH;return[q,add(S,q,-8),a,B.WASH];});S.traps=S.traps.filter(t=>!b.ids.includes(t.n));S.left=0;ev.push({t:'bridge',k:'snap',p,b:b.k,who});return true;}S.br[b.k]--;}
@@ -47,7 +47,7 @@ export function rules3(h){const{add,pick,wpick,shuffle,rank,others,clear,giveIte
     resolve(S,ev,r,p,x,t){const q=S.pl[p];
       if(t==='dart'){if(x.k==='over'){ev.push({t:'say',p,k:'skip',d:add(S,p,3)});return true;}const m=others(S,p).filter(o=>S.pl[o].pos!==START&&Math.hypot(NODES[S.pl[o].pos].x-NODES[q.pos].x,NODES[S.pl[o].pos].z-NODES[q.pos].z)<17*B.f).map(o=>[o,add(S,o,-7)]),g=-m.reduce((a,x)=>a+x[1],0);ev.push({t:'dart',p,m,d:add(S,p,g)});return true;}
       if(t==='urn'){const L=shuffle(r,['gold','item','snake']),k=L['abc'.indexOf(x.k)],e={t:'urn',p,L,i:'abc'.indexOf(x.k),k};if(k==='item'){const i=rItem(r);if(giveItem(S,p,i))e.i2=i;else{e.k='gold';e.L[e.i]='gold';}}if(e.k==='gold')e.d=add(S,p,15);if(e.k==='snake')e.d=add(S,p,-10);ev.push(e);return true;}
-      if(t==='totem'){if(x.k==='pray')ev.push({t:'say',p,k:'pray',d:add(S,p,5)});else roll(S,ev,x.o,16,p);return true;}},
+      if(t==='totem'){if(x.k==='pray')ev.push({t:'say',p,k:'pray',d:add(S,p,5)});else roll(S,ev,x.o,22,p);return true;}},
     show:{monkeys(S,e,r,x){for(const p of S.order)x.lose(p,-6);e.dr=x.scatter(9,'gift');},eclipse(S){for(const p of S.order)S.pl[p].deal=1;},
       cavein(S,e,r,x){for(const p of S.order)if(x.z.includes(S.pl[p].pos))x.mv(p,clear(S,B.back(S.pl[p].pos,9)),-10);},
       flood(S,e,r,x){for(const p of S.order)if(S.pl[p].pos!==START&&B.wet(S.pl[p].pos)&&S.pl[p].pos!==B.WASH)x.mv(p,B.WASH,-8);}},
