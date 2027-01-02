@@ -36,7 +36,7 @@ const T={
  house:e=>e.win?['The star was in there!','{p} opened the right cookie jar.']:['Empty jar!','{p} opened a jar with no star in it.'],
  wave:e=>e.ok?["Surf's up!",'{p} caught a good wave.']:['Shark!','{p} met a shark.'],
  worm:e=>['Wormhole!',['The wormhole threw {p} back to the start.','The wormhole dropped {p} at another spot up the tower.','The wormhole dropped {p} at another spot up the tower.'][e.k]],
- rkt:e=>e.up?['Blast off!','{p} fired a rocket and rode it up a ring.']:['Rocket strike!','{p} fired a rocket at {o}, knocked {o2} down 2 rings and took the tickets.'],
+ rkt:e=>e.up?['Blast off!','{p} fired a rocket and rode it up a ring.']:['Rocket strike!','{p} fired a rocket at {o}, knocked {o2} down and took the tickets.'],
  zap:e=>e.ok?['Laser grid!','{p} dove through clean and grabbed the prize.']:['Laser grid!','{p} dove through and got zapped.'],
  hook:()=>['Tractor beam!','{p} beamed {o} down to the same space.'],
  jack:()=>['Launched!','{p} hit a bad space and got thrown back to the start.'],
@@ -100,7 +100,7 @@ export function tell(e,me,nm){const x=e.x||{},you=p=>p===me,name=p=>p==null?'Som
   // "you" reads better with its own verbs
   w=w.replace(/\byou is\b/gi,'you are').replace(/\byou was\b/gi,'you were').replace(/\byou, who was\b/gi,'you, since you were').replace(/\byou, who were\b/gi,'you, since you were');
   w=w.replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/T\. Rex/g,'T. rex');
-  const rows=e.rows.map(([p,o0,o1,s0,s1,a,b,g,l,k])=>{const n=[];if(a!==b){const d=gap(a,b);const f=B.id==='space'?ring:B.id==='manor'?B.floor:null,u=f&&a!==START?f(b)-f(a):0,w=B.id==='space'?'ring':'floor';n.push(b===START?(['parade','herd','pan','cannon'].includes(e.k)&&d>0?'Ahead to the start':'Back to the start'):e.k==='dactyl'||e.k==='sleigh'&&x.d<0?'Now right by the star':e.k==='train'&&p===x.p?'Now at the other station':e.k==='sleigh'?'Moved to a new spot':u?(u>0?'Up ':'Down ')+Math.abs(u)+' '+w+(Math.abs(u)>1?'s':''):!d?'Moved to a new spot':d>0?'Ahead '+d+(d>1?' spaces':' space'):'Back '+-d+(d<-1?' spaces':' space'));}
+  const rows=e.rows.map(([p,o0,o1,s0,s1,a,b,g,l,k])=>{const n=[];if(a!==b){const d=gap(a,b);n.push(b===START?(['parade','herd','pan','cannon'].includes(e.k)&&d>0?'Ahead to the start':'Back to the start'):e.k==='dactyl'||e.k==='sleigh'&&x.d<0?'Now right by the star':e.k==='train'&&p===x.p?'Now at the other station':'Moved');}
     for(const i of g)n.push('Got '+ITEM[i].n);for(const i of l)n.push('Lost '+ITEM[i].n);if(k)n.push(k==='s'?'Next roll is 1 to 3':'Slow for 3 turns');return{p,you:you(p),notes:n,orn:o0!==o1?[o0,o1]:null,st:s1-s0,from:a,to:b,dir:a===b?0:Math.sign(b===START?-1:gap(a,b))};});
   rows.sort((a,b)=>b.you-a.you);return{title:t,why:cap(w),rows:e.k==='shake'?rows.filter(r=>r.you||r.orn||r.st):rows};}
 // ---- tap any space to see what it does

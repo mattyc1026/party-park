@@ -355,7 +355,7 @@ class Room{
     const mx=on&&p?Math.min(10,rollInfo(S,p).mx):10,key=on?[p,g?.n,g?.w,!!r.lockg,r.gOpen,mx,S.th].join():'';if(e.dataset.k===key)return;e.dataset.k=key;e.innerHTML='';e.hidden=!on;if(!on)return;
     if(r.gOpen&&!g){const w=H('','gn');for(let n=1;n<=mx;n++)w.append(btn(''+n,'',()=>r.guess(n)));e.append(w);}
     const b=btn('','gb'+(r.gres?r.gres.w?' won':' miss':g?' set':''),()=>{if(r.lockg||r.gres)return;if(g){r.gOpen=1;r.myg=null;net.remove('gs/'+r.me);}else r.gOpen=!r.gOpen;r.guessUi();});
-    if(g){b.append(H(''+g.n,'gd'));b.append(r.gres?.w?H('+'+r.gres.w,'gw'):H('Your guess','gt'));if(r.gres?.w)b.append(ico(CUR(),26));}else{b.append(avatar(S.pl[p].ch,30),H('Guess the roll','gt'));}e.append(b);}
+    if(g){b.append(H(''+g.n,'gd'));b.append(r.gres?.w?H('+'+r.gres.w,'gw'):H('Your guess','gt'));if(r.gres?.w)b.append(ico(CUR(),26));}else{if(!r.gOpen)b.classList.add('ask');b.append(H('?','gd'),H('Guess the roll','gt'),avatar(S.pl[p].ch,32));}e.append(b);}
   // awards: the host skips them for everybody, anyone else just on their own screen
   // the host can also skip the screens between turns and minigames, and everything the computer players do
   // what the board does right after the results of a minigame (the ball, the coaster, the tide...). Skipping the results never skips these
