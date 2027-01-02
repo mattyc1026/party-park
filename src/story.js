@@ -49,7 +49,7 @@ const T={
  thief:e=>['Stolen!',e.w==='star'?'{p} paid 30 tickets and stole a star from {o}.':'{p} sent the raccoon to rob {o}.'],
  k:e=>['The ringmaster!',{lose:'{p} landed on his space and lost 10 tickets.',half:'{p} landed on his space and lost half of everything.',share:'{p} landed on his space and had to share with everyone.',start:'{p} landed on his space and got sent back to the start.',star:'{p} landed on his space and lost a star.',items:'{p} landed on his space and lost every item.',all:'{p} landed on his space, so everyone had to pay 5 tickets.',nice:'{p} landed on his space, but he was in a good mood and paid 10 tickets.'}[e.o]],
  // the six dangers
- haunt:e=>({new:['A ghost is loose!','The ghost is following {p}.'],take:['Haunted!',e.d?'The ghost stole tickets from {p}.':'{p} had no tickets left, so the ghost dragged {p2} back.'],pass:['Passed it on!','{p} walked past {o}, so the ghost follows {o} now.']}[e.k]),
+ haunt:e=>({new:['A ghost is loose!','The ghost is following {p}.'],take:['Haunted!',e.bye?'The ghost stole from {p} one last time and floated away.':e.d?'The ghost stole tickets from {p}.':'{p} had no tickets left, so the ghost dragged {p2} back.'],pass:['Passed it on!','{p} walked past {o}, so the ghost follows {o} now.']}[e.k]),
  guard:e=>({won:['The Kraken is beaten!','{p} fought the Kraken and won. The star is half price for {p2}.'],lost:['The Kraken wins!','{p} fought the Kraken for the star and got thrown off.'],back:['The Kraken is back!','The Kraken came back to the star.']}[e.k]),
  hunt:e=>({new:['The T. rex is hunting!','The T. rex is after {p}.'],safe:['Outran it!','{p} got away from the T. rex.']}[e.k]),
  rex:e=>e.any?['Chomp!',e.by?'{b} set the T. rex on {o}, and it bit.':'The T. rex came through, chasing {o}.']:['Missed!','The T. rex chased {o} and missed.'],
@@ -69,7 +69,7 @@ const T={
  eggs:()=>['Egg drop!','Everyone caught tickets.'],
  fleet:()=>['Treasure ship!','Everyone caught tickets.'],
  shower:()=>['Star shower!','Everyone caught tickets.'],
- kraken:()=>['The Kraken grabbed the leader!','The Kraken grabbed {o} and shook out some tickets.'],
+ kraken:()=>['The Kraken!','The Kraken grabbed {o} and shook out some tickets.'],
  giant:()=>['The giant got hungry!','The giant grabbed {o} and shook out some tickets.'],
  whirl:()=>['Whirlpool!','The whirlpool mixed everybody up.'],
  ghosts:()=>['Ghost ball!','The ghosts mixed everybody up.'],
@@ -110,12 +110,12 @@ export const tip=t=>{const q=TIP[t];return q?q.map(at):null;};
 export const ITIPS={slow:mx=>`Slowed down: rolls 1 to ${mx}`,wd:n=>`Two dice for ${n} more ${n>1?'turns':'turn'}`};
 // the danger on this board, for the corner of the screen
 export function danger(S,nm){switch(B.id){
-  case 'midway':return S.tr===1?['Coaster next turn!',2]:['Coaster in '+S.tr+' turns',1];
+  case 'midway':return S.tr===1?['Coaster next turn!',2]:S.tr?['Coaster in '+S.tr+' turns',1]:null;
   case 'cove':return S.kg?['Kraken gone for '+S.kg+(S.kg>1?' turns':' turn'),0]:['Kraken on the star',1];
   case 'manor':return S.gh?['Ghost on '+nm(S.gh.p),2]:null;
-  case 'kitchen':return S.hu>=2?['Giant grabs the leader next turn!',2]:['Giant hunger '+(S.hu||0)+' of 3',1];
+  case 'kitchen':return S.gd===1?['The giant grabs someone next turn!',2]:S.gd?['Hungry giant in '+S.gd+' turns',1]:null;
   case 'dino':return S.hunt?['T. rex hunting '+nm(S.hunt.p),2]:null;
-  case 'pinball':return S.bt===1?['Ball next turn!',2]:['Ball in '+S.bt+' turns',1];
-  case 'temple':return S.id?.p?['Boulder chasing '+nm(S.id.p),2]:['Idol on the pyramid',1];
-  case 'toys':return S.kid?['The kid is watching!',2]:S.kd===1?['Kid next turn!',2]:['Kid in '+S.kd+' turns',1];
-  case 'space':{const n=holeAt(S)-S.round;return n>0?['Black hole in '+n+(n>1?' turns':' turn'),n<3?1:0]:['Black hole is growing!',2];}}return null;}
+  case 'pinball':return S.bt===1?['Ball next turn!',2]:S.bt?['Ball in '+S.bt+' turns',1]:null;
+  case 'temple':{const k=Object.keys(S.cal||{}).map(Number).some(x=>x===S.round+1&&S.cal[x]==='own');return k?['Boulder next turn!',2]:S.id?.p?[nm(S.id.p)+' has the idol',1]:['Idol on the pyramid',1];}
+  case 'toys':return S.kid?['The kid is watching!',2]:S.kd===1?['Kid next turn!',2]:S.kd?['Kid in '+S.kd+' turns',1]:null;
+  case 'space':{const n=holeAt(S)-S.round;if(n>S.turns)return null;return n>0?['Black hole in '+n+(n>1?' turns':' turn'),n<3?1:0]:Object.keys(S.cal||{}).some(x=>+x===S.round+1&&S.cal[x]==='own')?['The black hole grows next turn!',2]:['Black hole at the bottom',1];}}return null;}

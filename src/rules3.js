@@ -10,12 +10,12 @@ export const broken=S=>S.br?B.BRIDGES.filter(b=>S.br[b.k]<0).map(b=>b.k):[];
 export function rules3(h){const{add,pick,wpick,shuffle,rank,others,clear,giveItem,rItem,typ,starAt,dst,trail,reshut,gift,arrive,last}=h;
   const late=S=>S.round>S.turns/2,mainish=n=>NODES[n].path==='main';
   const pinball={
-    init(S){S.bt=2;S.tg=0;S.dbx=0;},
-    // the ball comes every other turn, and in the second half there are two of them
-    aim(S,r){if(S.bt!==1||S.round>=S.turns&&S.phase==='over'){S.bz=null;return;}const at=S.order.map(p=>S.pl[p].pos),L=B.LANES.map((_,i)=>[i,1+2*at.filter(n=>B.lane(i).includes(n)).length]),l=[wpick(r,L)[0]];if(late(S))l.push(wpick(r,L.filter(x=>x[0]!==l[0]))[0]);S.bz={l,z:[...new Set(l.flatMap(i=>B.lane(i)))]};},
-    turn(S,ev,r){if(S.dbx)S.dbx--;if(--S.bt<=0){S.bt=2;const l=S.bz?.l||[0],e={t:'ball',l,hit:[]};for(const i of l){const z=B.lane(i),to=B.foot(i);for(const p of S.order)if(z.includes(S.pl[p].pos)&&!e.hit.some(x=>x[0]===p)){const a=S.pl[p].pos;S.pl[p].pos=clear(S,to);e.hit.push([p,add(S,p,late(S)?-15:-10),a,S.pl[p].pos,i]);}}S.bz=null;ev.push(e);}},
+    init(S){S.tg=0;S.dbx=0;},
+    // the lane the ball is about to take. In the second half there are two of them
+    aim(S,r){if(S.bt!==1){S.bz=null;return;}const at=S.order.map(p=>S.pl[p].pos),L=B.LANES.map((_,i)=>[i,1+2*at.filter(n=>B.lane(i).includes(n)).length]),l=[wpick(r,L)[0]];if(late(S))l.push(wpick(r,L.filter(x=>x[0]!==l[0]))[0]);S.bz={l,z:[...new Set(l.flatMap(i=>B.lane(i)))]};},
+    turn(S,ev,r,d){if(S.dbx)S.dbx--;if(d==='own'){const l=S.bz?.l||[0],e={t:'ball',l,hit:[]};for(const i of l){const z=B.lane(i),to=B.foot(i);for(const p of S.order)if(z.includes(S.pl[p].pos)&&!e.hit.some(x=>x[0]===p)){const a=S.pl[p].pos;S.pl[p].pos=clear(S,to);e.hit.push([p,add(S,p,-h.hard(S,10)),a,S.pl[p].pos,i]);}}S.bz=null;ev.push(e);}},
     choices(S,p,t,put){const q=S.pl[p],can=c=>q.orn>=c,D=n=>dst(S,n,p);
-      if(t==='flip'){for(const[k,d]of[['l',-1],['r',1]])put(k,{to:B.up(d),d:D(B.up(d))});const o=rank(S,others(S,p)).find(o=>S.pl[o].pos!==START);if(o&&can(8))put('smack',{c:8,o});}
+      if(t==='flip'){for(const[k,d]of[['l',-1],['r',1]])put(k,{to:B.up(d),d:D(B.up(d))});const o=h.foe(S,p,o=>S.pl[o].pos!==START);if(o&&can(8))put('smack',{c:8,o});}
       if(t==='plung'){for(const[k,n]of[['soft',4],['half',9],['full',16]]){const to=clear(S,B.fwd(q.pos,n));put(k,{n,to,d:D(to)});}}},
     resolve(S,ev,r,p,x,t){const q=S.pl[p],from=q.pos;
       if(t==='flip'){if(x.k==='smack'){const o=S.pl[x.o],a=o.pos;add(S,p,-x.c);o.pos=START;ev.push({t:'smack',p,o:x.o,c:x.c,from:a,to:START});}else{q.pos=clear(S,x.to);ev.push({t:'plunge',p,from,to:q.pos,k:'flip'});}return true;}
@@ -31,12 +31,13 @@ export function rules3(h){const{add,pick,wpick,shuffle,rank,others,clear,giveIte
     val:{'flip.smack':9,'flip.l':3,'flip.r':3,'plung.soft':1,'plung.half':2,'plung.full':-1}};
   const drop=(S)=>{S.id={n:B.ALTAR,p:null};};
   // the boulder rolls toward whoever has the idol and flattens everybody in between
-  const roll=(S,ev,who,n,by)=>{const full=trail(S.bo,S.pl[who].pos),path=full.slice(0,n),hit=[];let got=0;const on=new Set([S.bo,...path]);for(const p of S.order)if(p!==by&&S.pl[p].pos!==START&&on.has(S.pl[p].pos)){const a=S.pl[p].pos,own=p===S.id.p;hit.push([p,add(S,p,own?-15:-10),a,S.pl[p].pos=own?START:clear(S,B.back(a,6))]);if(own)got=1;}
+  const roll=(S,ev,who,n,by)=>{const full=trail(S.bo,S.pl[who].pos),path=full.slice(0,n),hit=[];let got=0;const on=new Set([S.bo,...path]);for(const p of S.order)if(p!==by&&S.pl[p].pos!==START&&on.has(S.pl[p].pos)){const a=S.pl[p].pos,own=p===S.id.p;hit.push([p,add(S,p,-h.hard(S,own?15:10)),a,S.pl[p].pos=own?START:clear(S,B.back(a,6))]);if(own)got=1;}
     if(by)add(S,by,-hit.reduce((a,x)=>a+x[1],0));const e={t:'boulder',path,hit,o:who,from:S.bo,got};if(by)e.by=by;S.bo=got||path.length===full.length?B.STONE:path.at(-1)??S.bo;e.end=S.bo;if(got)drop(S);ev.push(e);};
   const temple={
     init(S){S.br=Object.fromEntries(B.BRIDGES.map(b=>[b.k,HOLDS]));drop(S);S.bo=B.STONE;reshut(S);},
-    turn(S,ev,r){for(const b of B.BRIDGES)if(S.br[b.k]<0&&++S.br[b.k]===0){S.br[b.k]=HOLDS;reshut(S);ev.push({t:'bridge',k:'fix',b:b.k});}
-      if(S.id.p){const p=S.id.p;ev.push({t:'say',p,k:'idolpay',d:add(S,p,IDOLPAY)});roll(S,ev,p,8+Math.floor(6*S.round/S.turns));}},
+    turn(S,ev,r,d){for(const b of B.BRIDGES)if(S.br[b.k]<0&&++S.br[b.k]===0){S.br[b.k]=HOLDS;reshut(S);ev.push({t:'bridge',k:'fix',b:b.k});}
+      if(S.id.p){const p=S.id.p;ev.push({t:'say',p,k:'idolpay',d:add(S,p,IDOLPAY)});}
+      if(d==='own'){const on=S.order.filter(p=>S.pl[p].pos!==START),p=S.id.p||(on.length?h.mark(S,r):null);if(p)roll(S,ev,p,8+Math.floor(8*S.round/S.turns));}},
     // called for every space a player steps on. true means the walk is over
     step(S,ev,p,from,to,flush){const b=B.bridge(to);
       if(b&&!b.ids.includes(from)){if(S.br[b.k]<=0){flush();S.br[b.k]=-2;reshut(S);const who=S.order.filter(q=>b.ids.includes(S.pl[q].pos)).map(q=>{const a=S.pl[q].pos;S.pl[q].pos=B.WASH;return[q,add(S,q,-8),a,B.WASH];});S.traps=S.traps.filter(t=>!b.ids.includes(t.n));S.left=0;ev.push({t:'bridge',k:'snap',p,b:b.k,who});return true;}S.br[b.k]--;}
@@ -54,12 +55,12 @@ export function rules3(h){const{add,pick,wpick,shuffle,rank,others,clear,giveIte
     over(S,ev){if(S.id?.p){const p=S.id.p;S.pl[p].st++;ev.push({t:'bonus',k:'idol',n:'Idol Keeper',d:'Held the golden idol at the end',w:[p],v:1});}},
     val:{'dart.press':3,'urn.a':5,'urn.b':5,'urn.c':5,'totem.roll':8}};
   const toys={
-    init(S){S.kd=3;S.kid=0;},
-    turn(S,ev){if(S.kid){S.kid=0;S.kd=late(S)?1:2;ev.push({t:'kid',k:'out'});}else if(--S.kd<=0){S.kid=1;ev.push({t:'kid',k:'in'});}},
+    init(S){S.kid=0;},
+    turn(S,ev,r,d){if(S.kid){S.kid=0;ev.push({t:'kid',k:'out'});}if(d==='own'){S.kid=1;ev.push({t:'kid',k:'in'});}},
     // while the kid is in the room every player picks: hold still, or sneak and hope for a small roll
     begin(S,p){if(!S.kid)return false;S.phase='ev';S.ek='kid';S.opts=[{k:'still',g:QUIET},{k:'sneak'}];return true;},
     kid(S,ev,p,x){S.opts=null;S.ek=null;if(x.k==='still'){S.phase='end';ev.push({t:'say',p,k:'still',d:add(S,p,QUIET)});}else{S.phase='turn';S.snk=1;ev.push({t:'say',p,k:'tiptoe',d:0});}},
-    choices(S,p,t,put){const q=S.pl[p],can=c=>q.orn>=c;const top=rank(S,others(S,p))[0];
+    choices(S,p,t,put){const q=S.pl[p],can=c=>q.orn>=c;const top=h.foe(S,p,o=>S.pl[o].pos!==START)??h.others(S,p)[0];
       if(t==='claw'){if(can(6)&&S.pl[top].pos!==START)put('grab',{c:6,o:top});if(can(3))put('prize',{c:3});put('skip',{g:3});}
       if(t==='wind'){put('key');if(can(6)&&!S.pl[top].slow)put('yarn',{c:6,o:top});}
       if(t==='army'){put('raid');put('guard',{g:6});}if(t==='crank'){put('turn');put('skip',{g:3});}},
